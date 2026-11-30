@@ -5,12 +5,16 @@
 // no carga, queda el monograma de iniciales sobre el fondo morado — nunca una
 // imagen rota. La referencia agrega una flecha porque cada tarjeta lleva a una
 // ficha; acá no hay fichas, así que no hay flecha.
+//
+// `note` es una leyenda opcional bajo el cargo (la de "en memoria" de un fundador
+// fallecido, ver `memoria` en content.js).
 interface Props {
   name: string;
   role: string;
   img: string | null;
+  note?: string;
 }
-const { name, role, img } = Astro.props;
+const { name, role, img, note } = Astro.props;
 
 const partes = name.trim().split(/\s+/);
 const iniciales = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
@@ -37,5 +41,6 @@ const iniciales = (partes[0][0] + (partes.length > 1 ? partes[partes.length - 1]
   <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink via-ink/85 to-transparent px-4 pb-4 pt-12 md:px-5 md:pb-5">
     <span class="block font-display text-base leading-tight text-white md:text-lg">{name}</span>
     <span class="mt-1 block text-xs leading-snug text-paper/80">{role}</span>
+    {note && <span class="mt-1.5 block text-xs leading-snug text-brass-light">{note}</span>}
   </figcaption>
 </figure>

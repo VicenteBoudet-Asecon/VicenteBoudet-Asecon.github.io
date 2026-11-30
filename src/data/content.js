@@ -86,10 +86,13 @@ export const company = {
 // excepciones, a propósito:
 //  · Christopher Papastavros figura en la hoja pero NO se publica, a pedido suyo.
 //    Si algún día se vuelve a importar la hoja, hay que seguir omitiéndolo.
-//  · Jeanette Lewitt y Ulises Murúa NO figuran en la hoja, pero el estudio
-//    confirmó (2026-11-27) que SIGUEN en el sitio: si se reimporta la hoja, no
-//    hay que sacarlos. Jeanette sigue como Directora (lo indicó el estudio el
-//    2026-11-28).
+//  · Jeanette Lewitt, Adolfo Claudio Cohn y Ulises Murúa NO figuran en la hoja,
+//    pero el estudio confirmó que SIGUEN en el sitio: si se reimporta la hoja,
+//    no hay que sacarlos. Jeanette y Adolfo son los fundadores (lo indicó el
+//    estudio el 2026-11-30); Adolfo falleció y su ficha lleva la leyenda en
+//    memoria (`memoria: true`, texto en `org.memoria`).
+//  · Tanja Sljukic (Gerenta Comercial) sí figura en la hoja con área "Tax" y
+//    jefe Thomas Taub, pero el estudio pidió (2026-11-30) mostrarla en Dirección.
 // `area` agrupa a la gente en el selector de áreas de /equipo (la columna "Área" del
 // Excel; Dirección es el bloque de arriba y Laboral es Valentina Oporto, que no tiene área
 // en la hoja). Una persona es "jefatura" de su área si su jefe está fuera de ella.
@@ -99,10 +102,12 @@ export const company = {
 
 export const team = [
   // Dirección
-  { id: 'jeanette-lewitt', name: 'Jeanette Lewitt', role: 'director', reportsTo: null, area: 'direccion', img: '/team/jeanette-lewitt.jpg' },
+  { id: 'jeanette-lewitt', name: 'Jeanette Lewitt', role: 'fundadora', reportsTo: null, area: 'direccion', img: '/team/jeanette-lewitt.jpg' },
+  { id: 'adolfo-cohn', name: 'Adolfo Claudio Cohn', role: 'fundador', reportsTo: null, area: 'direccion', img: '/team/adolfo-cohn.jpg', memoria: true },
   { id: 'rafael-cohn', name: 'Rafael Cohn', role: 'ceo', reportsTo: 'jeanette-lewitt', area: 'direccion', img: '/team/rafael-cohn.jpg' },
   { id: 'thomas-taub', name: 'Thomas Taub', role: 'coo', reportsTo: 'rafael-cohn', area: 'direccion', img: '/team/thomas-taub.jpg' },
   { id: 'fernanda-yoma', name: 'Fernanda Yoma', role: 'directoraTributaria', reportsTo: 'rafael-cohn', area: 'direccion', img: '/team/fernanda-yoma.jpg' },
+  { id: 'tanja-sljukic', name: 'Tanja Sljukic', role: 'gerenteComercial', reportsTo: 'thomas-taub', area: 'direccion', img: '/team/tanja-sljukic.jpg' },
   { id: 'valentina-oporto', name: 'Valentina Oporto', role: 'abogadaSenior', reportsTo: 'rafael-cohn', area: 'laboral', img: '/team/valentina-oporto.jpg' },
 
   // Auditoría
@@ -180,6 +185,11 @@ export function orgTree() {
 /** Un gerente es donde se detiene la apertura inicial del organigrama. */
 export function isGerente(persona) {
   return persona.role.startsWith('gerente');
+}
+
+/** Fundadores del estudio: /equipo los muestra en su propia fila, sobre la Dirección. */
+export function isFundador(persona) {
+  return persona.role === 'fundador' || persona.role === 'fundadora';
 }
 
 const es = {
@@ -464,15 +474,18 @@ const es = {
 
   roles: {
     ceo: 'CEO',
-    // Jeanette Lewitt no figura en el Excel; el estudio indicó (2026-11-28) que sigue como Directora.
-    director: 'Directora',
+    // Jeanette Lewitt y Adolfo Claudio Cohn no figuran en el Excel; el estudio indicó (2026-11-30)
+    // que son los fundadores.
+    fundadora: 'Fundadora',
+    fundador: 'Fundador',
     coo: 'Director de Operaciones',
     directoraTributaria: 'Directora de Impuestos',
     abogadaSenior: 'Abogada Senior',
     gerenteContabilidad: 'Gerente de Contabilidad',
     gerenteAuditoria: 'Gerente de Auditoría',
     gerenteTributario: 'Gerente de Impuestos',
-    gerenteComercial: 'Gerente Comercial',
+    // Tanja Sljukic (el estudio pidió el femenino, 2026-11-30).
+    gerenteComercial: 'Gerenta Comercial',
     gerenteRRHH: 'Gerente RRHH',
     supervisorContable: 'Supervisor Contable',
     supervisorRRHH: 'Supervisor RRHH',
@@ -542,7 +555,10 @@ const es = {
   },
 
   org: {
+    fundadores: 'Fundadores',
     direccion: 'Dirección',
+    // Leyenda de las fichas con `memoria: true` (ver `team`).
+    memoria: 'Zijronó livrajá - Q.E.P.D.',
     areasTitle: 'Nuestras áreas',
     areas: {
       contabilidad: 'Contabilidad',
@@ -1327,7 +1343,8 @@ const en = {
 
   roles: {
     ceo: 'CEO',
-    director: 'Director',
+    fundadora: 'Founder',
+    fundador: 'Founder',
     coo: 'Chief Operating Officer',
     directoraTributaria: 'Tax Director',
     abogadaSenior: 'Senior Lawyer',
@@ -1397,7 +1414,9 @@ const en = {
   },
 
   org: {
+    fundadores: 'Founders',
     direccion: 'Leadership',
+    memoria: 'Zijronó livrajá - R.I.P.',
     areasTitle: 'Our areas',
     areas: {
       contabilidad: 'Accounting',

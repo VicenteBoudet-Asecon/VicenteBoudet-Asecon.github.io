@@ -283,6 +283,6 @@ texto ya rige y los datos están completos; lo que falta es su firma para hacerl
 configurar en el panel de Web3Forms la retención mínima de envíos, y al crear la propiedad de GA4
 dejar la retención en 14 meses (la política lo afirma), revisión de `/tecnologia`, número de WhatsApp
 y quién contesta, contenido del lead
-magnet revisado por el estudio, apellido/foto de Fernanda y el cargo de Jeanette ("Director"), la
+magnet revisado por el estudio, apellido/foto de Fernanda, la
 dotación real, GitHub OAuth App + variables en Netlify para `/cms`, y **el acceso a la zona
 DNS de `aseconsa.com` en denial.cl** — que hoy es lo que frena el despliegue a producción.
