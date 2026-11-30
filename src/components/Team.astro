@@ -8,7 +8,9 @@
 // corta y sigue mostrando a todos.
 //
 // De dónde sale cada cosa (ver `team` en content.js):
-//  · Dirección: las personas con `area: 'direccion'`.
+//  · Fundadores: las personas con `area: 'direccion'` cuyo cargo es fundador/a
+//    (`isFundador`), en su propia fila sobre la Dirección.
+//  · Dirección: el resto de las personas con `area: 'direccion'`.
 //  · Cada área: las personas con ese `area`. Una persona es "jefatura" de su área
 //    si su jefe está fuera de ella; el resto es el equipo del área.
 //
@@ -22,7 +24,7 @@
 //
 // Sin JavaScript se ven todas las áreas, una debajo de otra (ver `data-area-panel`
 // en el bloque `@media (scripting: none)` de global.css).
-import { team, getContent } from '../data/content';
+import { team, getContent, isFundador } from '../data/content';
 import { getLangFromUrl, cierre } from '../i18n/config';
 import TeamCard from './TeamCard.astro';
 import TeamRow from './TeamRow.astro';
@@ -32,7 +34,8 @@ const c = getContent(lang);
 const [before, accent] = c.teamPage.headline;
 
 const porId = Object.fromEntries(team.map((p) => [p.id, p]));
-const direccion = team.filter((p) => p.area === 'direccion');
+const fundadores = team.filter((p) => p.area === 'direccion' && isFundador(p));
+const direccion = team.filter((p) => p.area === 'direccion' && !isFundador(p));
 
 // Orden de las áreas en el selector. Un área nueva en `team` que no esté acá se
 // agrega al final (con su clave como nombre si falta la etiqueta en content.js).
@@ -65,6 +68,22 @@ const areas = ids
     {/* Sin aviso de "estructura preliminar" ni contadores de personas: lo
         primero es una nota interna y lo segundo se desactualiza solo (la
         dotación del estudio no está confirmada; ver company.headcount). */}
+    {fundadores.length > 0 && (
+      <div class="mb-14 md:mb-16">
+        <div class="mb-8 flex items-center gap-5">
+          <h3 class="font-display text-2xl text-ink md:text-3xl">{c.org.fundadores}</h3>
+          <span class="h-px flex-1 bg-plum/15" aria-hidden="true"></span>
+        </div>
+        <ul class="rejilla">
+          {fundadores.map((m) => (
+            <li>
+              <TeamCard name={m.name} role={c.roles[m.role]} img={m.img} note={m.memoria ? c.org.memoria : undefined} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
     <div class="mb-14 md:mb-16">
       <div class="mb-8 flex items-center gap-5">
         <h3 class="font-display text-2xl text-ink md:text-3xl">{c.org.direccion}</h3>
@@ -73,7 +92,7 @@ const areas = ids
       <ul class="rejilla">
         {direccion.map((m) => (
           <li>
-            <TeamCard name={m.name} role={c.roles[m.role]} img={m.img} />
+            <TeamCard name={m.name} role={c.roles[m.role]} img={m.img} note={m.memoria ? c.org.memoria : undefined} />
           </li>
         ))}
       </ul>
