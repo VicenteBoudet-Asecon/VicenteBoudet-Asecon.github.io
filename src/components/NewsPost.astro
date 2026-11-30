@@ -135,11 +135,15 @@ const articleJson = JSON.stringify(article).replace(/</g, '\\u003c');
   .prose-asecon p:last-child {
     margin-bottom: 0;
   }
+  /* Sin `font-weight` en h2/h3: Fraunces va en UN solo peso (400), que fija
+     global.css al final del archivo. Una regla de peso acá tiene la misma
+     especificidad y se carga después, así que le gana: con 500 los subtítulos
+     de las notas se veían más gruesos que el resto y la "f" volvía a verse rara
+     (pasó el 2026-11-30, al publicar las primeras notas con subtítulos). */
   .prose-asecon h2 {
     margin: 2.75rem 0 0.9rem;
     font-family: 'Fraunces', serif;
     font-size: 1.625rem;
-    font-weight: 500;
     line-height: 1.25;
     color: #1F1726;
   }
@@ -147,7 +151,6 @@ const articleJson = JSON.stringify(article).replace(/</g, '\\u003c');
     margin: 2rem 0 0.65rem;
     font-family: 'Fraunces', serif;
     font-size: 1.25rem;
-    font-weight: 500;
     color: #1F1726;
   }
   .prose-asecon ul,

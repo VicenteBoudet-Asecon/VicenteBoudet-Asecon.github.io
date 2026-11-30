@@ -5,8 +5,8 @@ date: 2026-11-30
 lang: "es"
 category: "Asecon"
 pair: "asecon-nuevas-tecnologias"
-image: "/services/finanzas-corporativas.jpg"
-imageAlt: "Escritorio de trabajo con pantallas, un computador portátil y documentos"
+image: "/news-media/tecnologia-asecon.jpg"
+imageAlt: "Ilustración de un computador portátil con un tablero de gráficos, rodeado de íconos de engranaje, banco, lista de verificación, inteligencia artificial y escudo de seguridad"
 ---
 
 El propio SII muestra hacia dónde va el sector. Hoy todas las facturas emitidas en el país son
