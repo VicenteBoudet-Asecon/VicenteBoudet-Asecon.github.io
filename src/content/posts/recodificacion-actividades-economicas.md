@@ -6,7 +6,7 @@ lang: "es"
 category: "Alertas tributarias"
 pair: "recodificacion-actividades-economicas"
 image: "/news-media/codigos-actividad.jpg"
-imageAlt: "Ilustración de etiquetas antiguas que se actualizan, con flechas circulares, hacia un documento con un código resaltado, junto a un globo terráqueo"
+imageAlt: "Persona usando la pantalla de caja con tableta de un comercio mientras atiende a un cliente"
 ---
 
 El 1 de noviembre de 2026 entró en vigencia la recodificación de actividades económicas en Chile.

@@ -15,9 +15,11 @@ const c = getContent(getLangFromUrl(Astro.url));
 <Layout title={c.meta.newsTitle} description={c.meta.newsDescription}>
   <Header />
   <main id="contenido">
+    {/* Banner photo (assets-originales/novedades/fotos.mjs): a warm wooden desk with a laptop,
+        coffee and notepad, under the usual photo veil so the title stays legible. */}
     <PageHero
       title={c.nav.news}
-      pattern={2}
+      image="/news-media/banner-novedades.webp"
       crumbs={[{ label: c.nav.news }]}
     />
     <NewsList />

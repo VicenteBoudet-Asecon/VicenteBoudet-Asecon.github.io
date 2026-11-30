@@ -6,7 +6,7 @@ lang: "es"
 category: "Normativa"
 pair: "sueldo-minimo-enero-2027"
 image: "/news-media/sueldo-minimo-2027.jpg"
-imageAlt: "Ilustración de una liquidación de sueldo, una moneda y pilas de monedas que suben en escalones; la tercera pila, aún sin definir, va en contorno punteado"
+imageAlt: "Calculadora, una pila de monedas y una libreta sobre un fondo morado"
 ---
 
 Para planificar las remuneraciones de 2027 no hace falta esperar un proyecto de ley nuevo para el

@@ -6,7 +6,7 @@ lang: "es"
 category: "Asecon"
 pair: "asecon-nuevas-tecnologias"
 image: "/news-media/tecnologia-asecon.jpg"
-imageAlt: "Ilustración de un computador portátil con un tablero de gráficos, rodeado de íconos de engranaje, banco, lista de verificación, inteligencia artificial y escudo de seguridad"
+imageAlt: "Portátil con un tablero de gráficos en tonos ciruela, sobre un escritorio con papeles llenos de cifras"
 ---
 
 El propio SII muestra hacia dónde va el sector. Hoy todas las facturas emitidas en el país son

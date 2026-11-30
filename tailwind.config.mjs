@@ -30,7 +30,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Fraunces"', 'serif'],
+        display: ['"Source Serif 4"', 'Georgia', 'serif'],
         // Tahoma viene instalada en Windows y macOS, así que no se descarga nada.
         // Verdana es su pariente más cercano; en Android, donde no existe ninguna
         // de las dos, cae en la sans del sistema.

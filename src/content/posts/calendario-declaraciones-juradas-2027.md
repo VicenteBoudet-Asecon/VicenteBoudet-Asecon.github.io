@@ -6,7 +6,7 @@ lang: "es"
 category: "Alertas tributarias"
 pair: "calendario-declaraciones-juradas-2027"
 image: "/news-media/calendario-ddjj-2027.jpg"
-imageAlt: "Ilustración de un calendario con catorce fechas destacadas, formularios con casillas marcadas y un reloj"
+imageAlt: "Agenda abierta con el calendario del año, anteojos y un lápiz, con algunas fechas marcadas"
 ---
 
 El 2 de octubre de 2026 el SII dictó la Resolución Exenta N° 135, que fija las fechas de

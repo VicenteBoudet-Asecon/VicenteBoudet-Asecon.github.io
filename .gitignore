@@ -20,3 +20,6 @@ deno.lock
 # Lo crea `netlify link` / `sites:create` en la máquina de cada quien; el
 # despliegue de CI no lo usa, toma el sitio de NETLIFY_SITE_ID.
 .netlify
+
+# Originales de las fotos de Novedades (Pexels): no se redistribuyen en el repo público. Ver assets-originales/novedades/CREDITOS.md
+assets-originales/novedades/fotos/

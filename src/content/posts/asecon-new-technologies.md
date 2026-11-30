@@ -6,7 +6,7 @@ lang: "en"
 category: "Asecon"
 pair: "asecon-nuevas-tecnologias"
 image: "/news-media/tecnologia-asecon.jpg"
-imageAlt: "Illustration of a laptop showing a dashboard, surrounded by icons for automation, a bank, a checklist, artificial intelligence and security"
+imageAlt: "Laptop showing a plum-coloured charts dashboard on a desk with papers full of figures"
 ---
 
 Chile's tax authority (SII) itself shows where the sector is heading. Today every invoice issued in
