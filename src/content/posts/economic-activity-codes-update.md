@@ -6,7 +6,7 @@ lang: "en"
 category: "Tax alerts"
 pair: "recodificacion-actividades-economicas"
 image: "/news-media/codigos-actividad.jpg"
-imageAlt: "Illustration of old labels being updated, with circular arrows, into a document with a highlighted code, beside a globe"
+imageAlt: "Person using a shop's tablet checkout screen while serving a customer"
 ---
 
 On 1 November 2026 the recoding of economic activities came into force in Chile. It is a joint

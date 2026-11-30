@@ -198,7 +198,8 @@ Además, según lo que se tocó (esto el script no lo ve):
   estudio. Fuera de `navOrder`/sitemap y con `noindex` a propósito; no puede salir del todo sin que
   alguien de Asecon revise cada afirmación.
 - Las 8 imágenes de `public/services/` son ilustraciones generadas, no fotos.
-- Las 6 notas de Novedades y sus portadas de partida son provisorias (ver la nota al final de
+- Las 5 notas de actualidad de Novedades (2026-11-30; las de "30 años" y "Registro CMF" se
+  eliminaron a pedido del estudio) y sus portadas ilustradas son provisorias (ver la nota al final de
   "Novedades: editor para el equipo" en el README) — conviene que el estudio las revise antes de
   darlas por definitivas.
 - `/admin` no tiene analítica real conectada (datos de ejemplo, `src/data/adminAnalytics.js`) y **no

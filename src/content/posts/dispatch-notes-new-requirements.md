@@ -6,7 +6,7 @@ lang: "en"
 category: "Regulation"
 pair: "guias-de-despacho-nuevas-exigencias"
 image: "/news-media/guias-de-despacho.jpg"
-imageAlt: "Illustration of a dispatch note with a QR code and a delivery truck travelling between two route points"
+imageAlt: "Delivery worker in gloves checking a sheet of paperwork next to a white van"
 ---
 
 On 23 October 2026 Chile's Internal Revenue Service (SII) issued Exempt Resolution No. 144, which

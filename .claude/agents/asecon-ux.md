@@ -14,7 +14,8 @@ como una plantilla, sin romper velocidad, accesibilidad ni la paridad ES/EN.
 ## Identidad visual (respétala, no la reinventes)
 
 - Color: tinta `#1F1726`, morado `#5B2369` / `#3D1742`, latón `#C79A4B`, papel `#F4F1F6`.
-- Tipografía: Fraunces (titulares), **autoalojada** en
+- Tipografía: Source Serif 4 (titulares, solo peso 400; antes Fraunces, cambiada el 2026-11-30
+  a pedido del estudio), **autoalojada** en
   `public/fonts/` — cero peticiones a Google, y hay una regla del validador que lo impide. El cuerpo
   **no descarga ninguna fuente**: es una pila del sistema (`Tahoma, Verdana, Geneva, sans-serif`,
   ver `tailwind.config.mjs`). Si necesitas una fuente nueva, se autoaloja o no entra.

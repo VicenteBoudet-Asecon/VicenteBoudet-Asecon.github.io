@@ -255,14 +255,18 @@ Notas prácticas:
 - El estilo del cuerpo está definido una sola vez en `src/components/NewsPost.astro`, así que
   todas las notas se ven iguales sin que el autor piense en formato.
 
-> **Las seis notas que vienen incluidas (tres temas, cada uno en español y en inglés) son un
-> punto de partida escrito a partir del contenido del propio sitio (los 30 años, el registro
-> CMF N° 418 y el alcance del Sello Asecon).
+> **Las notas que vienen incluidas son cinco temas de actualidad, cada uno en español y en
+> inglés (guías de despacho, calendario de declaraciones juradas, sueldo mínimo, códigos de
+> actividad económica y tecnología en Asecon), más el par del Sello Asecon, que está oculto
+> (`draft: true`) hasta que se confirme el alcance de la garantía. Los datos tributarios salen
+> de los textos oficiales (SII y BCN) y cada nota cita su fuente al final.
 > Conviene que alguien del estudio las lea y las ajuste al tono de la casa antes de publicar.
-> Sus fotos de portada también son provisorias — son las mismas tres fotos que ya se usan en
-> el resto del sitio (la oficina, el edificio con el Sello, la fachada), reutilizadas nada más
-> para mostrar cómo se ve el listado con imagen. Conviene reemplazarlas por fotos propias de
-> cada nota cuando existan.**
+> Las portadas y el banner de la página son fotos libres de Pexels, recortadas y entonadas con
+> `assets-originales/novedades/fotos.mjs` (créditos en `assets-originales/novedades/CREDITOS.md`);
+> se pueden reemplazar por fotos propias cuando existan.**
+>
+> Las notas antiguas sobre los 30 años de Asecon y el Registro CMF N° 418 se eliminaron el
+> 2026-11-30 a pedido del estudio.
 
 ## Editor visual del preview (revisar y cambiar textos sin tocar código)
 
@@ -534,8 +538,9 @@ conversión, formularios) antes de decidir qué fuente de datos real conectar.
 ## Sistema de diseño
 
 - **Color**: tinta `#1F1726`, morado Asecon `#5B2369` / `#3D1742`, latón `#C79A4B`, papel `#F4F1F6`
-- **Tipografía**: Fraunces (titulares), **autoalojada** en
-  `public/fonts/`. El cuerpo usa una pila del sistema (`Tahoma, Verdana, Geneva, sans-serif`): no
+- **Tipografía**: Source Serif 4 (titulares, solo peso 400), **autoalojada** en
+  `public/fonts/` (antes Fraunces; se cambió el 2026-11-30 porque su "f", su "J" y sus números
+  decorativos se veían como otra letra). El cuerpo usa una pila del sistema (`Tahoma, Verdana, Geneva, sans-serif`): no
   descarga ninguna fuente. El sitio **no pide nada a Google Fonts** y hay una regla del validador
   que lo impide.
 - **Elemento de marca**: el sello circular giratorio (`src/components/Seal.astro`), que representa
