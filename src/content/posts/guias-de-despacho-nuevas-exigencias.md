@@ -5,8 +5,8 @@ date: 2026-11-30
 lang: "es"
 category: "Normativa"
 pair: "guias-de-despacho-nuevas-exigencias"
-image: "/services/auditoria.jpg"
-imageAlt: "Dos profesionales revisando documentos y planillas en una oficina"
+image: "/news-media/guias-de-despacho.jpg"
+imageAlt: "Ilustración de una guía de despacho con código QR y un camión de reparto entre dos puntos de una ruta"
 ---
 
 El 23 de octubre de 2026 el SII dictó la Resolución Exenta N° 144, que fija las exigencias para

@@ -5,8 +5,8 @@ date: 2026-11-30
 lang: "en"
 category: "Asecon"
 pair: "asecon-nuevas-tecnologias"
-image: "/services/finanzas-corporativas.jpg"
-imageAlt: "A work desk with screens, a laptop and documents"
+image: "/news-media/tecnologia-asecon.jpg"
+imageAlt: "Illustration of a laptop showing a dashboard, surrounded by icons for automation, a bank, a checklist, artificial intelligence and security"
 ---
 
 Chile's tax authority (SII) itself shows where the sector is heading. Today every invoice issued in

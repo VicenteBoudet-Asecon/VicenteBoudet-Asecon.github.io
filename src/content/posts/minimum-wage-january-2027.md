@@ -5,8 +5,8 @@ date: 2026-11-30
 lang: "en"
 category: "Regulation"
 pair: "sueldo-minimo-enero-2027"
-image: "/services/remuneraciones.jpg"
-imageAlt: "A team gathered around a table reviewing documents"
+image: "/news-media/sueldo-minimo-2027.jpg"
+imageAlt: "Illustration of a payslip, a coin and stacks of coins rising in steps; the third stack, not yet defined, is only outlined"
 ---
 
 To plan 2027 payroll you do not need to wait for a new bill to know the first adjustment of the

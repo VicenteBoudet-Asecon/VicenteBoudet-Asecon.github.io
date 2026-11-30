@@ -5,8 +5,8 @@ date: 2026-11-30
 lang: "en"
 category: "Tax alerts"
 pair: "calendario-declaraciones-juradas-2027"
-image: "/services/tributaria.jpg"
-imageAlt: "Tax forms on a desk, with a calculator and a computer"
+image: "/news-media/calendario-ddjj-2027.jpg"
+imageAlt: "Illustration of a calendar with fourteen highlighted dates, forms with ticked boxes and a clock"
 ---
 
 On 2 October 2026 Chile's Internal Revenue Service (SII) issued Exempt Resolution No. 135, which
