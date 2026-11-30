@@ -282,7 +282,7 @@ const es = {
   },
 
   hero: {
-    eyebrow: 'Estudio tributario, contable y de auditoría · Desde 1996',
+    eyebrow: 'Estudio tributario, contable, servicios de auditoría y payroll',
     // El punto final va dentro del énfasis: con `after` vacío no queda un
     // espacio suelto antes del punto.
     title: ['Tus metas,', 'nuestro compromiso.', ''],
@@ -305,7 +305,7 @@ const es = {
     eyebrow: 'Servicios',
     // [texto, palabra en cursiva]: ServicesTeaser.astro agrega el punto final.
     title: ['Todo lo que tu empresa necesita,', 'en un solo equipo'],
-    body: 'Integramos experiencia tributaria, contable, legal y financiera para crear soluciones a la medida que protegen el patrimonio de empresas y personas, anticipan riesgos y aseguran el cumplimiento de sus obligaciones, en Chile y en el extranjero.',
+    body: 'Integramos experiencia tributaria, contable, legal y financiera para crear soluciones a la medida que protegen el patrimonio de empresas y personas, anticipan riesgos y aseguran el cumplimiento de sus obligaciones en Chile.',
     ui: {
       prev: 'Servicios anteriores',
       next: 'Servicios siguientes',
@@ -334,7 +334,7 @@ const es = {
     eyebrow: 'Servicios',
     title: ['8 áreas de especialidad,', 'un solo equipo'],
     body:
-      'Soluciones integrales para empresas, family offices e inversionistas, en Chile y en el extranjero. Nuestras áreas trabajan coordinadas para darte una visión completa de tu negocio.',
+      'Soluciones integrales para empresas, family offices e inversionistas en Chile. Nuestras áreas trabajan coordinadas para darte una visión completa de tu negocio.',
     ui: {
       indexLabel: 'Áreas de especialidad',
       includesLabel: 'Qué incluye',
@@ -1178,7 +1178,7 @@ const en = {
   },
 
   hero: {
-    eyebrow: 'Tax, accounting and audit firm · Since 1996',
+    eyebrow: 'Tax, accounting, audit services and payroll firm',
     // The full stop sits inside the emphasis, as in the Spanish block.
     title: ['Your goals,', 'our commitment.', ''],
     // Badge at the top of the home page: "30+" sits inside a circle, "years together" beside it.
@@ -1199,7 +1199,7 @@ const en = {
     eyebrow: 'Services',
     // [text, italic phrase]: ServicesTeaser.astro adds the final full stop.
     title: ['Everything your company needs,', 'in one team'],
-    body: 'We bring together tax, accounting, legal and financial expertise to create tailored solutions that protect the assets of companies and individuals, anticipate risks and ensure compliance with their obligations, in Chile and abroad.',
+    body: 'We bring together tax, accounting, legal and financial expertise to create tailored solutions that protect the assets of companies and individuals, anticipate risks and ensure compliance with their obligations in Chile.',
     ui: {
       prev: 'Previous services',
       next: 'Next services',
@@ -1224,7 +1224,7 @@ const en = {
   services: {
     eyebrow: 'Services',
     title: ['8 areas of expertise,', 'one team'],
-    body: 'Comprehensive solutions for companies, family offices and investors, in Chile and abroad. Our areas work in coordination to give you a complete view of your business.',
+    body: 'Comprehensive solutions for companies, family offices and investors in Chile. Our areas work in coordination to give you a complete view of your business.',
     ui: {
       indexLabel: 'Areas of expertise',
       includesLabel: 'What it covers',
