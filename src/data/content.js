@@ -286,6 +286,9 @@ const es = {
     // El punto final va dentro del énfasis: con `after` vacío no queda un
     // espacio suelto antes del punto.
     title: ['Tus metas,', 'nuestro compromiso.', ''],
+    // Insignia al comienzo de la portada: "+30" va dentro de un círculo y "años juntos" al lado
+    // (pedido del estudio, 2026-11-30). El "+" es "más de": sigue siendo cierto con los años.
+    badge: { number: '+30', label: 'años juntos' },
     body:
       'Acompañamos a empresas y personas en su crecimiento y expansión, con asesoría global, soluciones a la medida y un trato directo y cercano.',
   },
@@ -1178,6 +1181,8 @@ const en = {
     eyebrow: 'Tax, accounting and audit firm · Since 1996',
     // The full stop sits inside the emphasis, as in the Spanish block.
     title: ['Your goals,', 'our commitment.', ''],
+    // Badge at the top of the home page: "30+" sits inside a circle, "years together" beside it.
+    badge: { number: '30+', label: 'years together' },
     body:
       'We support companies and individuals in their growth and expansion, with global advice, tailored solutions and a direct, close working relationship.',
   },
