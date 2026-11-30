@@ -90,9 +90,15 @@ export const company = {
 //    pero el estudio confirmó que SIGUEN en el sitio: si se reimporta la hoja,
 //    no hay que sacarlos. Jeanette y Adolfo son los fundadores (lo indicó el
 //    estudio el 2026-11-30); Adolfo falleció y su ficha lleva la leyenda en
-//    memoria (`memoria: true`, texto en `org.memoria`).
+//    memoria (`nota: 'memoria'`, texto en `org.memoria`). Jeanette ya no está en el
+//    día a día: su ficha lleva `nota: 'retirada'` (2026-11-30). Las dos leyendas van en
+//    amarillo bajo el cargo.
 //  · Tanja Sljukic (Gerenta Comercial) sí figura en la hoja con área "Tax" y
 //    jefe Thomas Taub, pero el estudio pidió (2026-11-30) mostrarla en Dirección.
+//  · El área TI (AFY: Vicente Boudet) figura en la hoja, pero el estudio pidió (2026-11-30)
+//    sacarla del sitio: si se reimporta la hoja, hay que seguir omitiéndola (y a Christopher
+//    Papastavros, que era de esa misma área). Ulises Murúa depende de Elisa Carvajal, como
+//    el otro tramitador (Rodrigo Torres), y no de Thomas Taub.
 // `area` agrupa a la gente en el selector de áreas de /equipo (la columna "Área" del
 // Excel; Dirección es el bloque de arriba y Laboral es Valentina Oporto, que no tiene área
 // en la hoja). Una persona es "jefatura" de su área si su jefe está fuera de ella.
@@ -102,8 +108,8 @@ export const company = {
 
 export const team = [
   // Dirección
-  { id: 'jeanette-lewitt', name: 'Jeanette Lewitt', role: 'fundadora', reportsTo: null, area: 'direccion', img: '/team/jeanette-lewitt.jpg' },
-  { id: 'adolfo-cohn', name: 'Adolfo Claudio Cohn', role: 'fundador', reportsTo: null, area: 'direccion', img: '/team/adolfo-cohn.jpg', memoria: true },
+  { id: 'jeanette-lewitt', name: 'Jeanette Lewitt', role: 'fundadora', reportsTo: null, area: 'direccion', img: '/team/jeanette-lewitt.jpg', nota: 'retirada' },
+  { id: 'adolfo-cohn', name: 'Adolfo Claudio Cohn', role: 'fundador', reportsTo: null, area: 'direccion', img: '/team/adolfo-cohn.jpg', nota: 'memoria' },
   { id: 'rafael-cohn', name: 'Rafael Cohn', role: 'ceo', reportsTo: 'jeanette-lewitt', area: 'direccion', img: '/team/rafael-cohn.jpg' },
   { id: 'thomas-taub', name: 'Thomas Taub', role: 'coo', reportsTo: 'rafael-cohn', area: 'direccion', img: '/team/thomas-taub.jpg' },
   { id: 'fernanda-yoma', name: 'Fernanda Yoma', role: 'directoraTributaria', reportsTo: 'rafael-cohn', area: 'direccion', img: '/team/fernanda-yoma.jpg' },
@@ -113,11 +119,6 @@ export const team = [
   // Auditoría
   { id: 'cristian-avila', name: 'Cristián Ávila', role: 'gerenteAuditoria', reportsTo: 'thomas-taub', area: 'auditoria', img: '/team/cristian-avila.jpg' },
   { id: 'yeremy-rivera', name: 'Yeremy Rivera', role: 'supervisorAuditoria', reportsTo: 'cristian-avila', area: 'auditoria', img: '/team/yeremy-rivera.jpg' },
-
-  // TI (AFY)
-  { id: 'vicente-boudet', name: 'Vicente Boudet', role: 'seniorCalidad', reportsTo: 'thomas-taub', area: 'ti', img: '/team/vicente-boudet.jpg' },
-  // Su foto ya no estaba en public/team/ cuando se subió el organigrama (2026-11-27); queda con
-  // monograma hasta que el estudio la entregue de nuevo. Hubo una versión anterior en dist/.
 
   // Contabilidad A
   { id: 'marco-del-rio', name: 'Marco del Río', role: 'gerenteContabilidad', reportsTo: 'thomas-taub', area: 'contabilidad', img: '/team/marco-del-rio.jpg' },
@@ -154,7 +155,7 @@ export const team = [
   // Administración
   { id: 'elisa-carvajal', name: 'Elisa Carvajal', role: 'secretaria', reportsTo: 'thomas-taub', area: 'administracion', img: '/team/elisa-carvajal.jpg' },
   { id: 'rodrigo-torres', name: 'Rodrigo Torres', role: 'tramitador', reportsTo: 'elisa-carvajal', area: 'administracion', img: '/team/rodrigo-torres.jpg' },
-  { id: 'ulises-murua', name: 'Ulises Murua', role: 'tramitador', reportsTo: 'thomas-taub', area: 'administracion', img: '/team/ulises-murua.jpg' },
+  { id: 'ulises-murua', name: 'Ulises Murua', role: 'tramitador', reportsTo: 'elisa-carvajal', area: 'administracion', img: '/team/ulises-murua.jpg' },
 
   // Recursos Humanos
   { id: 'carolina-vera', name: 'Carolina Vera', role: 'gerenteRRHH', reportsTo: 'thomas-taub', area: 'rrhh', img: '/team/carolina-vera.jpg' },
@@ -493,7 +494,6 @@ const es = {
     supervisorAuditoria: 'Supervisor Auditoría',
     seniorContabilidad: 'Senior Contabilidad',
     seniorTributario: 'Senior Impuestos',
-    seniorCalidad: 'Senior Control de Calidad y Gestión',
     consultorExterno: 'Consultor Externo',
     analistaContable: 'Analista Contable',
     analistaRRHH: 'Analista RRHH',
@@ -557,8 +557,11 @@ const es = {
   org: {
     fundadores: 'Fundadores',
     direccion: 'Dirección',
-    // Leyenda de las fichas con `memoria: true` (ver `team`).
-    memoria: 'Zijronó livrajá - Q.E.P.D.',
+    // Leyendas amarillas de las fichas con `nota` (ver `team`): `memoria` es la de un fundador
+    // fallecido (Z.L. = Zijronó livrajá, "su recuerdo sea una bendición") y `retirada` la de
+    // quien ya no está en funciones.
+    memoria: 'Z.L. - Q.E.P.D.',
+    retirada: 'Retirada',
     areasTitle: 'Nuestras áreas',
     areas: {
       contabilidad: 'Contabilidad',
@@ -567,7 +570,6 @@ const es = {
       rrhh: 'Recursos Humanos',
       administracion: 'Administración',
       laboral: 'Laboral',
-      ti: 'TI',
     },
   },
 
@@ -1359,7 +1361,6 @@ const en = {
     supervisorAuditoria: 'Audit Supervisor',
     seniorContabilidad: 'Senior Accountant',
     seniorTributario: 'Senior Tax Specialist',
-    seniorCalidad: 'Senior Quality Control & Management',
     consultorExterno: 'External Consultant',
     analistaContable: 'Accounting Analyst',
     analistaRRHH: 'HR Analyst',
@@ -1416,7 +1417,8 @@ const en = {
   org: {
     fundadores: 'Founders',
     direccion: 'Leadership',
-    memoria: 'Zijronó livrajá - R.I.P.',
+    memoria: 'Z.L. - R.I.P.',
+    retirada: 'Retired',
     areasTitle: 'Our areas',
     areas: {
       contabilidad: 'Accounting',
@@ -1425,7 +1427,6 @@ const en = {
       rrhh: 'Human Resources',
       administracion: 'Administration',
       laboral: 'Employment',
-      ti: 'IT',
     },
   },
 

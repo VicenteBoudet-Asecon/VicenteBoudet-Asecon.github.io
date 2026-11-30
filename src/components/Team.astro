@@ -39,7 +39,7 @@ const direccion = team.filter((p) => p.area === 'direccion' && !isFundador(p));
 
 // Orden de las áreas en el selector. Un área nueva en `team` que no esté acá se
 // agrega al final (con su clave como nombre si falta la etiqueta en content.js).
-const ORDEN = ['contabilidad', 'impuestos', 'auditoria', 'rrhh', 'administracion', 'laboral', 'ti'];
+const ORDEN = ['contabilidad', 'impuestos', 'auditoria', 'rrhh', 'administracion', 'laboral'];
 const ids = [...ORDEN, ...new Set(team.map((p) => p.area).filter((a) => a && a !== 'direccion' && !ORDEN.includes(a)))];
 
 const areas = ids
@@ -77,7 +77,7 @@ const areas = ids
         <ul class="rejilla">
           {fundadores.map((m) => (
             <li>
-              <TeamCard name={m.name} role={c.roles[m.role]} img={m.img} note={m.memoria ? c.org.memoria : undefined} />
+              <TeamCard name={m.name} role={c.roles[m.role]} img={m.img} note={m.nota ? c.org[m.nota] : undefined} />
             </li>
           ))}
         </ul>
@@ -92,7 +92,7 @@ const areas = ids
       <ul class="rejilla">
         {direccion.map((m) => (
           <li>
-            <TeamCard name={m.name} role={c.roles[m.role]} img={m.img} note={m.memoria ? c.org.memoria : undefined} />
+            <TeamCard name={m.name} role={c.roles[m.role]} img={m.img} note={m.nota ? c.org[m.nota] : undefined} />
           </li>
         ))}
       </ul>
