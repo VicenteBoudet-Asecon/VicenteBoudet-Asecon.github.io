@@ -35,7 +35,7 @@ como una plantilla, sin romper velocidad, accesibilidad ni la paridad ES/EN.
 - Movimiento con intención y corto. Nada de decoración que compita con el contenido.
 - Sin hidratación de cliente salvo que el comportamiento la exija de verdad; Astro renderiza en el servidor.
 - Imágenes: dimensiones explícitas, `loading="lazy"` fuera del primer pliegue, peso vigilado.
-  **El mp4 del hero (9,94 MB) ya no se carga siempre**: `preload="none"` y un `<source>` que el
+  **El mp4 del hero (3,5 MB desde 2026-12-01; antes 9,94 MB) ya no se carga siempre**: `preload="none"` y un `<source>` que el
   script inyecta solo si el viewport es ≥1024 px, sin `prefers-reduced-motion` y sin `saveData`
   (`Hero.astro`). En móvil la portada carga sin tocar el video, y eso es lo correcto, no un defecto.
   No agregues media pesada sin avisarlo.
