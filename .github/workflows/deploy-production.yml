@@ -269,7 +269,7 @@ jobs:
       # despliegue; el dominio en sí se verifica aparte, a mano:
       # `SMOKE_NETLIFY=1 npm run smoke -- https://aseconsa.com`.
       #
-      # Los tres SMOKE_* de estado reflejan qué activó ESTE despliegue
+      # Los dos SMOKE_* de estado reflejan qué activó ESTE despliegue
       # puntual: son variables del repositorio (Settings → Secrets and
       # variables → Actions → Variables) y hay que ajustarlas antes de
       # dispararlo si corresponde (ver el runbook de activación del README).
@@ -289,7 +289,6 @@ jobs:
           SMOKE_NETLIFY: '1'
           SMOKE_FORM_LIVE: ${{ vars.SMOKE_FORM_LIVE || '0' }}
           SMOKE_ADMIN_ENABLED: ${{ vars.SMOKE_ADMIN_ENABLED || '0' }}
-          SMOKE_LEGAL_INDEXABLE: ${{ vars.SMOKE_LEGAL_INDEXABLE || '0' }}
         run: |
           set -euo pipefail
           if [ -z "${DEPLOY_URL:-}" ]; then

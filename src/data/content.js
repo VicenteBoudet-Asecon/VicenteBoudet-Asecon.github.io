@@ -677,19 +677,19 @@ const es = {
   // 19.628 y de la Ley 21.719 (vigente desde el 1 de diciembre de 2026),
   // más el RGPD porque Asecon capta clientes en la UE/EEE (sin establecimiento
   // ahí: art. 27.2). Los datos del estudio llegan desde `company` vía
-  // marcadores. Pendiente, sin bloquear: la revisión de un abogado — hasta
-  // entonces las páginas siguen con noindex y fuera del sitemap. Si cambian
+  // marcadores. Un abogado las revisó y las confirmó (2026-12-01): las cuatro
+  // son indexables y están en el sitemap. Si cambian
   // los proveedores que reciben datos, cambian también "Con quién los
   // compartimos" y "Transferencias internacionales", y sube privacyVersion.
   legal: {
     updatedLabel: 'Última actualización:',
     updated: '29 de septiembre de 2026',
     // Las cuatro páginas legales ya no son borrador (decisión del usuario,
-    // 2026-09-29): los datos del estudio están completos y el texto rige.
-    // Siguen con noindex y fuera del sitemap hasta que un abogado confirme
-    // que las revisó — ver NOINDEX en scripts/validate.mjs y la fila
-    // "Legales indexables" del runbook del README. Si algún día hay que
-    // volver a marcarlas como borrador, `draft: true` muestra el aviso.
+    // 2026-09-29): los datos del estudio están completos y el texto rige. Un
+    // abogado las confirmó y son indexables desde el 2026-12-01 — ver
+    // indexableLegal en i18n/config.js y la fila "Legales indexables" del
+    // runbook del README. Si algún día hay que volver a marcarlas como
+    // borrador, `draft: true` muestra el aviso.
     draft: false,
     draftTitle: 'Borrador pendiente de revisión',
     draftBody:
