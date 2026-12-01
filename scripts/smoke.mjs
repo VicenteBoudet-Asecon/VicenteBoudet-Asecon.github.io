@@ -29,9 +29,13 @@
 //                         access_key definido (el formulario ya activado).
 //   SMOKE_ADMIN_ENABLED=1 espera que /admin responda 200 en vez de 404
 //                         (PUBLIC_ENABLE_ADMIN=true en ese build).
-//   SMOKE_LEGAL_INDEXABLE=1 espera que las 4 páginas legales YA no lleven
-//                         noindex (el abogado firmó y salieron de la lista
-//                         NOINDEX de validate.mjs — paso 5 de la Fase 8).
+//   SMOKE_LEGAL_INDEXABLE=1 espera que las legales que SIGUEN con noindex
+//                         (cookies, aviso legal y términos) YA no lo lleven
+//                         (el abogado firmó y salieron de la lista NOINDEX de
+//                         validate.mjs — paso 5 de la Fase 8). Privacidad no
+//                         depende de esta variable: ya es indexable desde el
+//                         2026-09-30 (indexableLegal en i18n/config.js) y el
+//                         smoke exige SIEMPRE que no lleve noindex.
 //
 // Sale con código 1 si algo falla.
 
@@ -186,12 +190,14 @@ for (const url of urls) {
 //    entra al sitemap algún día, la sección 2 la cubrirá y sobra de acá.
 console.log('\n3. Rutas fuera del sitemap');
 const FUERA_DEL_SITEMAP = [
-  // Las 4 legales × 2 idiomas. `noindex` depende de SMOKE_LEGAL_INDEXABLE.
-  { path: '/privacidad/', legal: true },
+  // Las 4 legales × 2 idiomas. `noindex` depende de SMOKE_LEGAL_INDEXABLE,
+  // salvo privacidad, que ya es indexable (`indexable: true`): si se suman
+  // otras a `indexableLegal`, marcarlas igual acá.
+  { path: '/privacidad/', legal: true, indexable: true },
   { path: '/cookies/', legal: true },
   { path: '/aviso-legal/', legal: true },
   { path: '/terminos/', legal: true },
-  { path: '/en/privacy/', legal: true },
+  { path: '/en/privacy/', legal: true, indexable: true },
   { path: '/en/cookies/', legal: true },
   { path: '/en/legal-notice/', legal: true },
   { path: '/en/terms/', legal: true },
@@ -199,7 +205,7 @@ const FUERA_DEL_SITEMAP = [
   { path: '/en/thank-you/', noindex: true },
 ];
 
-for (const { path, legal, noindex } of FUERA_DEL_SITEMAP) {
+for (const { path, legal, noindex, indexable } of FUERA_DEL_SITEMAP) {
   try {
     const { res, body } = await get(path);
     if (res.status !== 200) { mal(`${path}: status ${res.status}`); continue; }
@@ -208,10 +214,12 @@ for (const { path, legal, noindex } of FUERA_DEL_SITEMAP) {
     if (!title || !title.trim()) { mal(`${path}: sin <title> o vacío`); continue; }
 
     const llevaNoindex = /name="robots"\s+content="noindex/.test(body);
-    const debeLlevarlo = noindex || (legal && !legalesIndexables);
+    const debeLlevarlo = noindex || (legal && !indexable && !legalesIndexables);
 
     if (debeLlevarlo && !llevaNoindex) {
       mal(`${path}: debería llevar noindex y no lo lleva`);
+    } else if (indexable && llevaNoindex) {
+      mal(`${path}: debería ser indexable (está en indexableLegal) y lleva noindex`);
     } else if (legal && legalesIndexables && llevaNoindex) {
       mal(`${path}: sigue con noindex pese a SMOKE_LEGAL_INDEXABLE=1`);
     } else {
