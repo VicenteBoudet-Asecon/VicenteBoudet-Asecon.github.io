@@ -29,13 +29,10 @@
 //                         access_key definido (el formulario ya activado).
 //   SMOKE_ADMIN_ENABLED=1 espera que /admin responda 200 en vez de 404
 //                         (PUBLIC_ENABLE_ADMIN=true en ese build).
-//   SMOKE_LEGAL_INDEXABLE=1 espera que las legales que SIGUEN con noindex
-//                         (cookies, aviso legal y términos) YA no lo lleven
-//                         (el abogado firmó y salieron de la lista NOINDEX de
-//                         validate.mjs — paso 5 de la Fase 8). Privacidad no
-//                         depende de esta variable: ya es indexable desde el
-//                         2026-09-30 (indexableLegal en i18n/config.js) y el
-//                         smoke exige SIEMPRE que no lleve noindex.
+//
+//   Las 4 legales son indexables (indexableLegal en i18n/config.js; las tres
+//   últimas desde el 2026-12-01) y el smoke exige SIEMPRE que no lleven
+//   noindex: ya no hay variable que lo cambie.
 //
 // Sale con código 1 si algo falla.
 
@@ -61,7 +58,6 @@ const origenSeparado = canonico !== base;
 
 const formularioVivo = process.env.SMOKE_FORM_LIVE === '1';
 const adminHabilitado = process.env.SMOKE_ADMIN_ENABLED === '1';
-const legalesIndexables = process.env.SMOKE_LEGAL_INDEXABLE === '1';
 const esNetlify = process.env.SMOKE_NETLIFY === '1';
 
 let fallas = 0;
@@ -183,29 +179,26 @@ for (const url of urls) {
   }
 }
 
-// 3. Rutas que existen pero NO están en el sitemap, así que la sección 2
-//    nunca las mira. Hasta la Fase 8 este era el hueco del smoke test: podía
-//    dar verde con las 4 legales caídas, que son precisamente las que no
-//    pueden faltar en producción. Se listan a mano a propósito — si alguna
-//    entra al sitemap algún día, la sección 2 la cubrirá y sobra de acá.
-console.log('\n3. Rutas fuera del sitemap');
+// 3. Las 4 legales × 2 idiomas y el par en inglés de /gracias/. Las legales
+//    ya están en el sitemap (la sección 2 mira su canonical y su hreflang),
+//    pero la sección 2 no mira el noindex: acá se exige que NO lo lleven. Si
+//    una legal vuelve a revisión, se saca de indexableLegal y de esta lista
+//    de indexables (y pasa a `noindex: true`). Se listan a mano a propósito.
+console.log('\n3. Legales (indexables) y par de /gracias');
 const FUERA_DEL_SITEMAP = [
-  // Las 4 legales × 2 idiomas. `noindex` depende de SMOKE_LEGAL_INDEXABLE,
-  // salvo privacidad, que ya es indexable (`indexable: true`): si se suman
-  // otras a `indexableLegal`, marcarlas igual acá.
-  { path: '/privacidad/', legal: true, indexable: true },
-  { path: '/cookies/', legal: true },
-  { path: '/aviso-legal/', legal: true },
-  { path: '/terminos/', legal: true },
-  { path: '/en/privacy/', legal: true, indexable: true },
-  { path: '/en/cookies/', legal: true },
-  { path: '/en/legal-notice/', legal: true },
-  { path: '/en/terms/', legal: true },
+  { path: '/privacidad/', indexable: true },
+  { path: '/cookies/', indexable: true },
+  { path: '/aviso-legal/', indexable: true },
+  { path: '/terminos/', indexable: true },
+  { path: '/en/privacy/', indexable: true },
+  { path: '/en/cookies/', indexable: true },
+  { path: '/en/legal-notice/', indexable: true },
+  { path: '/en/terms/', indexable: true },
   // El par en inglés de /gracias/, que la sección 4 ya cubre en español.
   { path: '/en/thank-you/', noindex: true },
 ];
 
-for (const { path, legal, noindex, indexable } of FUERA_DEL_SITEMAP) {
+for (const { path, noindex, indexable } of FUERA_DEL_SITEMAP) {
   try {
     const { res, body } = await get(path);
     if (res.status !== 200) { mal(`${path}: status ${res.status}`); continue; }
@@ -214,14 +207,12 @@ for (const { path, legal, noindex, indexable } of FUERA_DEL_SITEMAP) {
     if (!title || !title.trim()) { mal(`${path}: sin <title> o vacío`); continue; }
 
     const llevaNoindex = /name="robots"\s+content="noindex/.test(body);
-    const debeLlevarlo = noindex || (legal && !indexable && !legalesIndexables);
+    const debeLlevarlo = Boolean(noindex);
 
     if (debeLlevarlo && !llevaNoindex) {
       mal(`${path}: debería llevar noindex y no lo lleva`);
     } else if (indexable && llevaNoindex) {
       mal(`${path}: debería ser indexable (está en indexableLegal) y lleva noindex`);
-    } else if (legal && legalesIndexables && llevaNoindex) {
-      mal(`${path}: sigue con noindex pese a SMOKE_LEGAL_INDEXABLE=1`);
     } else {
       ok(`${path}${debeLlevarlo ? ' (noindex, como se esperaba)' : ''}`);
     }

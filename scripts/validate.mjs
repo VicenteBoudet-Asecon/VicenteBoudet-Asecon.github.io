@@ -86,16 +86,9 @@ const NOINDEX = [
   '/tecnologia/',
   '/en/technology/',
   '/404.html',
-  // Las 4 páginas legales rigen desde el 2026-09-29, pero siguen con noindex
-  // hasta que un abogado confirme cada texto (se van sacando de esta lista
-  // una por una, no todas juntas — ver indexableLegal en i18n/config.js).
-  // Privacidad salió el 2026-09-30, ya no va acá.
-  '/cookies/',
-  '/en/cookies/',
-  '/aviso-legal/',
-  '/en/legal-notice/',
-  '/terminos/',
-  '/en/terms/',
+  // Las 4 páginas legales son indexables (ver indexableLegal en
+  // i18n/config.js): privacidad desde el 2026-09-30 y las otras tres desde el
+  // 2026-12-01, cuando el abogado las confirmó. Ninguna va en esta lista.
   ...(adminHabilitado ? ['/admin/'] : []),
 ];
 const REDIRECCIONES = { '/soluciones/': '/servicios', '/en/solutions/': '/en/services' };

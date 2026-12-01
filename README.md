@@ -565,7 +565,7 @@ secciones:
 | 2 | Borradores | Ninguna nota con `draft: true` quedó publicada |
 | 3 | Canonical | Exactamente un `canonical` por página, apuntando a su propia URL en el dominio |
 | 4 | hreflang | Cada página apunta a su par en el otro idioma y declara `x-default` (aviso si la forma de la URL no calza con el canonical) |
-| 5 | Indexación | `noindex` exactamente en `/gracias`, `/en/thank-you`, `/tecnologia`, las legales, la 404 (y `/admin` si se generó); `robots.txt` coherente con el entorno |
+| 5 | Indexación | `noindex` exactamente en `/gracias`, `/en/thank-you`, `/tecnologia` y la 404 (y `/admin` si se generó); las 4 legales son indexables; `robots.txt` coherente con el entorno |
 | 6 | Sitemap | Las páginas del menú en los dos idiomas y todas las notas, en el dominio correcto, sin `/gracias`, `/admin` ni `/cms` |
 | 7 | Redirecciones | `/soluciones` y `/en/solutions` tienen su página de respaldo `noindex` y su línea en `_redirects` con el `!` de forzado |
 | 8 | Enlaces e imágenes | Todo `href`, `src` y `poster` interno existe en `dist/` |
@@ -621,7 +621,7 @@ A diferencia de `validate` (que revisa el artefacto `dist/` antes de publicarlo)
    es lo que hace el preview) y bloquea `/gracias`, `/en/thank-you`, `/admin` y `/cms`.
 2. **Cada página del sitemap**: 200, `<title>` no vacío, un solo canonical que es exactamente su
    propia URL en el origen canónico, y `hreflang` (con `x-default`) todos en ese origen.
-3. **Rutas fuera del sitemap**: las 4 legales en los dos idiomas y `/en/thank-you`, con su `noindex`.
+3. **Legales y par de `/gracias`**: las 4 legales en los dos idiomas, que deben ser indexables (sin `noindex`), y `/en/thank-you`, que sí lo lleva.
 4. **Casos especiales**: `/gracias` con `noindex`, `/admin` en 404 (salvo
    `SMOKE_ADMIN_ENABLED=1`), y `/soluciones` → `/servicios` (301 real o, fuera de Netlify, la
    página de respaldo con meta-refresh).
@@ -635,7 +635,6 @@ A diferencia de `validate` (que revisa el artefacto `dist/` antes de publicarlo)
 | `SMOKE_NETLIFY=1` | El sitio lo sirve Netlify: exige las cabeceras de `public/_headers` y 301 reales. Sin ella esas comprobaciones quedan en `[n/a]`, porque GitHub Pages y `astro preview` no pueden servir ninguna de las dos cosas y su ausencia ahí no es un defecto |
 | `SMOKE_FORM_LIVE=1` | Espera `access_key` definido en `/contacto` y `/en/contact` |
 | `SMOKE_ADMIN_ENABLED=1` | Espera `/admin` en 200 en vez de 404 |
-| `SMOKE_LEGAL_INDEXABLE=1` | Espera las legales ya **sin** `noindex` (tras la firma del abogado) |
 
 Para probar un build de producción en local, sin desplegar nada:
 
@@ -717,13 +716,13 @@ dependencias están en la Fase 8 del plan del proyecto.
 | `company.leadMagnetFile` | `src/data/content.js` | La franja de guía descargable y su entrega en `/gracias` | El PDF responde 200 con `content-type: application/pdf` |
 | `company.rut`, `dataController`, `retentionMonths`, `privacyVersion` | `src/data/content.js` | Completan el texto legal. **Ya cargados** (2026-09-29): RUT 77.190.943-4, Asecon S.A., 24 meses, versión `2026-09-29` | **Van los cuatro en un mismo commit**: son un solo hecho jurídico. Subir los datos sin subir `privacyVersion` deja los consentimientos futuros atribuidos a un texto que ya cambió. `LegalPage.astro` los inserta en las 4 legales vía marcadores (`{rut}`, `{razonSocial}`, `{retencion}`…) y **el build falla** si un marcador queda sin dato. Verificación: `curl -s <url>/privacidad/` muestra el RUT y ningún `{…}` |
 | `company.headcount` | `src/data/content.js` | Permite volver a publicar una cifra de dotación | Hoy vacío a propósito (había tres cifras contradictorias). Al ponerlo hay que rehacer `credentials`, `teamPage` y las dos notas; la sección 16 del validador lo bloquea mientras siga vacío |
-| **Legales indexables** | `scripts/validate.mjs` + `src/pages/sitemap.xml.ts` | Que las 4 páginas legales entren a Google | **No es solo aprobación del abogado, es código en dos lugares**: sacarlas de la lista `NOINDEX` del validador **y** sumarlas a la fuente del sitemap (hoy solo recorre `navOrder` y las notas). Sin lo segundo quedan indexables y huérfanas. Verificación: `SMOKE_LEGAL_INDEXABLE=1 npm run smoke -- <url>` |
+| **Legales indexables** | `src/i18n/config.js` (`indexableLegal`), las páginas de `src/pages/` y `scripts/validate.mjs` | Que las 4 páginas legales estén en Google | **Hecho el 2026-12-01** (privacidad ya lo estaba desde el 2026-09-30; el abogado confirmó las otras tres). Es código en tres lugares: la lista `indexableLegal` (que alimenta el sitemap), el `noindex` de cada página y la lista `NOINDEX` del validador. Para sacar una legal de Google se deshace en los tres. Verificación: `npm run smoke -- <url>` exige que ninguna lleve `noindex` |
 | `PUBLIC_ENABLE_ADMIN` | Solo en local | Genera `/admin` en el build | **Nunca en producción.** Sin ella la página no existe en `dist/`, que es la única protección real en un sitio estático |
 | `PUBLIC_PREVIEW_CHANNELS` | `deploy-preview.yml` | Muestra los canales sin dato en estado maqueta | Ya activa en el preview. **Producción no la define y no debe hacerlo** |
 | `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID` | Secrets del entorno `production` (ya cargados). `NETLIFY_SITE_ID` es el **API ID** del sitio, no su nombre | El despliegue a Netlify. Solo los ve el paso que publica, en el job `deploy` | El workflow `deploy-production.yml` completa y `npm run smoke` corre contra el `deploy_url` de ese despliegue. Si faltan, el paso falla antes de publicar nada |
 | **Registros del sitio en el DNS** | En **denial.cl**, el proveedor de DNS actual | Que `aseconsa.com` sirva este sitio en vez del WordPress | En un mismo cambio: el A del apex de `138.186.10.80` a `75.2.60.5`, **borrar el AAAA del apex** (`2803:8240:310:16::2`; si queda, IPv6 sigue en el WordPress y Let's Encrypt no emite), y `www` a un CNAME al subdominio `.netlify.app`. **No se toca ningún registro de correo** (MX, SPF, DKIM, DMARC, `autodiscover`, `mail`) ni los subdominios de cPanel. El rollback recrea el AAAA — ver la Fase 8 del plan |
 | `GITHUB_OAUTH_CLIENT_ID`, `..._SECRET` | Variables de entorno del sitio en **Netlify**, con alcance Functions (`..._SECRET` marcada como secreta) | El login de `/cms` | Sin ellas, `/api/auth` responde "Editor no configurado todavía" — esa respuesta es la señal de que el despliegue está bien. Netlify las fija al desplegar: **después de cargarlas hay que volver a disparar el workflow**. El callback de la OAuth App exige el dominio final, así que **no se puede probar antes del corte de DNS** |
-| `SMOKE_FORM_LIVE`, `SMOKE_ADMIN_ENABLED`, `SMOKE_LEGAL_INDEXABLE` | En la línea de comando del smoke test; en `deploy-production.yml`, variables del repositorio | Qué estado espera encontrar el smoke test | `SMOKE_FORM_LIVE=1 npm run smoke -- <url>`. Por defecto asumen "todavía sin activar" y fallan si encuentran lo contrario |
+| `SMOKE_FORM_LIVE`, `SMOKE_ADMIN_ENABLED` | En la línea de comando del smoke test; en `deploy-production.yml`, variables del repositorio | Qué estado espera encontrar el smoke test | `SMOKE_FORM_LIVE=1 npm run smoke -- <url>`. Por defecto asumen "todavía sin activar" y fallan si encuentran lo contrario |
 | `SMOKE_CANONICAL_ORIGIN` | Fija en `deploy-production.yml` (`https://aseconsa.com`) | Que el smoke pida las páginas a la URL del despliegue (`*.netlify.app`) pero espere canonical, hreflang y sitemap en el dominio real | La define el workflow; no se toca. A mano, contra el dominio ya cortado, no hace falta: `SMOKE_NETLIFY=1 npm run smoke -- https://aseconsa.com` |
 | `SMOKE_NETLIFY` | Fija en `deploy-production.yml` (`1`) | Que el smoke exija lo que solo sirve Netlify: las cabeceras de `public/_headers`, la CSP en Report-Only (y la propia de `/cms/`) y las 301 reales de `public/_redirects` | Sin ella esas comprobaciones quedan en `[n/a]`, que es lo correcto contra el preview de GitHub Pages. Contra producción, a mano, va siempre |
 

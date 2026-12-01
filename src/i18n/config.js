@@ -23,11 +23,10 @@ export const routes = {
   contact: { es: '/contacto', en: '/en/contact' },
   thanks: { es: '/gracias', en: '/en/thank-you' },
   // Capa legal. Fuera de navOrder (no son páginas de menú, van en la segunda
-  // fila del footer, ver legalOrder). El texto rige desde el 2026-09-29.
-  // Hacerlas indexables es sacarlas de NOINDEX en scripts/validate.mjs y
-  // sumarlas a indexableLegal (abajo), que alimenta src/pages/sitemap.xml.ts
-  // — el plan original las agrupaba en un solo cambio para las 4, pero el
-  // abogado revisó primero solo privacidad (2026-09-30), así que salió sola.
+  // fila del footer, ver legalOrder). El texto rige desde el 2026-09-29 y las
+  // cuatro son indexables desde el 2026-12-01 (indexableLegal, abajo, que
+  // alimenta src/pages/sitemap.xml.ts): privacidad salió sola el 2026-09-30 y
+  // las otras tres cuando el abogado las confirmó.
   privacy: { es: '/privacidad', en: '/en/privacy' },
   cookies: { es: '/cookies', en: '/en/cookies' },
   legal: { es: '/aviso-legal', en: '/en/legal-notice' },
@@ -48,11 +47,12 @@ export const navOrder = ['home', 'services', 'clients', 'seal', 'team', 'news', 
 // del menú principal.
 export const legalOrder = ['privacy', 'cookies', 'legal', 'terms'];
 
-// De las 4 legales, cuáles ya tienen visto bueno del abogado y por eso son
-// indexables (fuera de NOINDEX en scripts/validate.mjs y dentro del
-// sitemap). Se suman una por una a medida que el abogado confirma cada
-// texto, no todas juntas — ver el comentario de `privacy` más arriba.
-export const indexableLegal = ['privacy'];
+// Legales con visto bueno del abogado, y por eso indexables (fuera de NOINDEX
+// en scripts/validate.mjs, sin `noindex` en su página y dentro del sitemap).
+// Hoy son las cuatro (2026-12-01). Si alguna vuelve a revisión, se saca de
+// acá, se vuelve a poner `noindex` en su página y a la lista NOINDEX del
+// validador.
+export const indexableLegal = ['privacy', 'cookies', 'legal', 'terms'];
 
 // Punto final de un título de página. Todos terminan igual: con punto, salvo
 // que el texto ya cierre con un signo (una pregunta, por ejemplo). Así
