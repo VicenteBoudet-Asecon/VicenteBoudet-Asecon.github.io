@@ -86,18 +86,37 @@ const [before, accent] = c.thanks.title;
   // asecon-lead-fired) antes de traernos hasta acá. Camino sin JS: nadie lo
   // disparó, así que lo hacemos acá — la guarda evita contarlo dos veces si
   // sí hubo JS.
+  //
+  // Solo cuenta un envío REAL: el redirect del formulario trae `?ok=1` (ver LeadForm.astro).
+  // Entrar a /gracias a mano, desde un marcador o recargándola no trae la marca y no suma nada
+  // (defecto B3). La marca se quita de la barra de direcciones apenas se usa, para que
+  // recargar o volver atrás tampoco cuente el mismo envío dos veces.
   (function () {
     const params = new URLSearchParams(location.search);
+    const vieneDelFormulario = params.get('ok') === '1';
     const src = params.get('src');
     let yaDisparado = false;
     try {
       yaDisparado = sessionStorage.getItem('asecon-lead-fired') === '1';
     } catch (e) {}
 
-    if (!yaDisparado) {
-      document.dispatchEvent(
-        new CustomEvent('asecon:lead', { detail: { state: 'ok', variant: 'no-js', source: src || 'contact-full' } })
-      );
+    // El aviso se manda en DOMContentLoaded y no al instante: tracking.js (el que escucha) vive en
+    // otro módulo y, según el entorno (el servidor de desarrollo, por ejemplo), este script puede
+    // correr antes que él y el aviso se perdería. Los módulos terminan de correr antes de ese evento.
+    const contar = () => {
+      if (vieneDelFormulario && !yaDisparado) {
+        document.dispatchEvent(
+          new CustomEvent('asecon:lead', { detail: { state: 'ok', variant: 'no-js', source: src || 'contact-full' } })
+        );
+      }
+    };
+    if (document.readyState === 'complete') contar();
+    else document.addEventListener('DOMContentLoaded', contar);
+
+    if (vieneDelFormulario && window.history && history.replaceState) {
+      params.delete('ok');
+      const resto = params.toString();
+      history.replaceState(null, '', location.pathname + (resto ? '?' + resto : '') + location.hash);
     }
   })();
 </script>
