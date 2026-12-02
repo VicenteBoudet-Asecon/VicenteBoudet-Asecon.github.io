@@ -678,7 +678,7 @@ juntara, Decap dejaría de cargar) y una sola `Strict-Transport-Security`. **Com
 
 El sitio está **en producción desde el 2026-12-01**. Cada canal existe en el código y queda inerte hasta
 que su dato real aparece: hoy están encendidos el formulario (Web3Forms) y las 4 legales indexables; siguen
-apagados GA4 (previsto para fin de diciembre), Turnstile, WhatsApp, la guía descargable y el CMS. Esta tabla es el índice de todos los interruptores — qué enciende cada
+apagados GA4 (despliegue previsto el 2026-12-21, ver "Google Analytics 4" abajo), Turnstile, WhatsApp, la guía descargable y el CMS. Esta tabla es el índice de todos los interruptores — qué enciende cada
 uno, dónde se configura y cómo se comprueba que quedó bien. El orden de encendido y sus
 dependencias están en la Fase 8 del plan del proyecto.
 
@@ -706,6 +706,106 @@ La única variable del proyecto que **no** está en esta tabla es `PREVIEW_SITE_
 enciende nada: la define `deploy-preview.yml` para que canonical, hreflang, JSON-LD y sitemap
 apunten a la URL del preview en vez de al dominio real. En producción se deja sin definir y
 `astro.config.mjs` cae a `https://aseconsa.com`.
+
+## Google Analytics 4: configuración y puesta en marcha
+
+GA4 está **construido y probado, pero apagado en producción** hasta que exista la propiedad y se cargue
+`PUBLIC_GA4_ID`. Con él se sabe cuántas personas entran y qué hacen (clics en teléfono, correo y áreas de servicio,
+formulario). Solo mide a **quienes aceptan el banner de consentimiento** (opt-in estricto): las cifras son un
+**mínimo**, no el total de visitas. Para el volumen bruto sirve, mientras tanto, Netlify → Usage & billing (peticiones y
+ancho de banda por día).
+
+### Calendario (el ciclo de créditos de Netlify se reinicia el 2026-12-22)
+
+El plan Free de Netlify da 300 créditos al mes que **no se acumulan**, y cada despliegue a producción cuesta 15. El
+despliegue de Analytics se hace al final del ciclo, con créditos que de todos modos se perderían:
+
+| Cuándo | Qué |
+|---|---|
+| 2026-12-02 | Código probado y guía lista (este apartado). Defecto B3 corregido (ver "Qué mide el sitio"). |
+| 2026-12-09 y 2026-12-16 | Mirar Netlify → Usage & billing: créditos usados y proyección al día 22. |
+| Hasta 2026-12-17 | El estudio crea la propiedad (paso 1) y entrega el ID de medición `G-XXXXXXXXXX`. |
+| 2026-12-18 a 2026-12-20 | Se carga `PUBLIC_GA4_ID` como variable del repositorio y se revisa que `main` tenga todo lo que debe salir. |
+| **2026-12-21** | Despliegue a producción (`deploy-production.yml`; lo aprueba el usuario) y verificación (paso 3). Condición: **al menos 15 créditos más un margen de ~30**, para no dejar el sitio pausado por el tráfico de los últimos días. Si no alcanza, se espera al reinicio del día 22. |
+| Desde 2026-12-22 | Primeras mediciones; primera lectura de informes hacia el 2027-01-05. |
+
+### 1. Configuración de la propiedad (la hace el estudio, con una cuenta de Google **del estudio**, no personal)
+
+En [analytics.google.com](https://analytics.google.com). Los nombres de los menús pueden variar un poco según la versión.
+
+1. **Cuenta y propiedad**: cuenta "Asecon S.A."; propiedad "aseconsa.com"; zona horaria **Chile (GMT-03:00 Santiago)**;
+   moneda **peso chileno (CLP)**; objetivo "Generar clientes potenciales".
+2. **Flujo de datos web**: URL `https://aseconsa.com`, nombre "Sitio web". Copiar el **ID de medición** (`G-…`).
+3. **Medición mejorada**: dejar activas **solo** "Vistas de página" y "Desplazamientos". **Desactivar** "Clics de salida",
+   "Búsqueda en el sitio", "Interacciones de formulario", "Descargas de archivos", "Interacción con vídeos" y "Cambios de
+   página según eventos del historial": el sitio ya manda sus propios `outbound_click`, `form_start` y `file_download`, y
+   las versiones automáticas los **contarían dos veces**.
+4. **Retención de datos**: Administrar → Recopilación y modificación de datos → Retención de datos → eventos:
+   **14 meses** (por defecto son 2). La política de privacidad afirma 14 meses.
+5. **Datos compartidos**: Administrar → Recopilación y modificación de datos → Uso compartido de datos: desactivar todo
+   (productos y servicios de Google, benchmarking, asistencia técnica, especialistas de cuenta). **No** activar las
+   señales de Google.
+6. **Tráfico interno**: Flujo de datos → Configurar ajustes de etiqueta → Definir tráfico interno → agregar la IP
+   pública de la oficina (se ve buscando "mi IP" desde esa red). Luego Administrar → Filtros de datos → "Internal
+   Traffic" → pasar de "Prueba" a **Activo** una vez comprobado, para que el estudio no infle las cifras.
+7. **Referencias no deseadas**: en la misma pantalla de ajustes de etiqueta, agregar `web3forms.com` (el envío sin
+   JavaScript vuelve desde ahí y partiría la sesión).
+8. **Definiciones personalizadas** (Administrar → Definiciones personalizadas → Dimensiones, ámbito **Evento**), con el
+   nombre de parámetro **exacto**: `cta`, `location`, `form_location`, `service_interest`, `link_domain` y `to`.
+9. **Eventos clave**: marcar `generate_lead` (el principal) y `contact_phone`, `contact_email` y, cuando se active,
+   `contact_whatsapp` y `file_download`. Un evento aparece en la lista recién después de recibir datos; hasta entonces se
+   puede crear a mano con "Nuevo evento clave" y el mismo nombre.
+10. **Vincular Search Console**: Administrar → Vínculos de productos → Search Console → la propiedad `aseconsa.com`
+    (muestra las consultas de Google dentro de GA4).
+11. **Acceso**: sumar a otra persona del estudio como administradora, para no depender de una sola cuenta.
+
+### 2. Qué mide el sitio
+
+Las pone `src/scripts/tracking.js` a partir de `data-cta`, `data-form` y el aviso `asecon:lead`:
+
+| Evento | Cuándo |
+|---|---|
+| `page_view` | Cada página vista (la manda GA4 al aceptar). |
+| `contact_phone`, `contact_email`, `contact_whatsapp` | Clic en teléfono, correo o WhatsApp (`cta`, `location`, `link_url`). |
+| `select_content` | Clic en un área de servicio. |
+| `file_download` | Descarga de la guía (cuando se active). |
+| `cta_click` | Cualquier otro botón con `data-cta` (por ejemplo "Escríbenos"). |
+| `outbound_click` | Enlace saliente a otro dominio (`link_domain`). |
+| `form_start` | Primer foco en un campo del formulario (`form_location`). |
+| `generate_lead` | **Envío real del formulario** (`method`, `form_location`, `service_interest`). |
+| `form_error` | El envío falló. |
+| `language_switch` | Cambio de idioma (`to`). |
+
+**Defecto B3, corregido el 2026-12-02**: antes, cualquier visita a `/gracias` contaba un `generate_lead`, aunque nadie
+hubiera enviado nada. Ahora el formulario redirige a `/gracias?ok=1` (en inglés, `/en/thank-you?ok=1`), la página solo
+cuenta cuando trae esa marca y la quita de la barra de direcciones. Entrar a mano, usar un marcador o recargar **no**
+suma. El aviso se manda en `DOMContentLoaded` porque, según el entorno, el módulo que escucha (`tracking.js`) puede
+cargarse después que el de la página.
+
+### 3. Puesta en marcha y verificación (la hace el equipo web)
+
+```bash
+gh variable set PUBLIC_GA4_ID --body "G-XXXXXXXXXX" --repo VicenteBoudet-Asecon/VicenteBoudet-Asecon.github.io
+gh workflow run deploy-production.yml --ref main      # y el usuario aprueba el job `deploy`
+```
+
+Probar en `https://aseconsa.com`, desde una red con DNS limpio:
+
+1. **Antes de decidir en el banner**: DevTools → Network filtrado por `google` o `gtag` → **cero** peticiones, y ninguna
+   cookie `_ga`.
+2. **"Rechazar"**: sigue en cero y el banner no vuelve a salir.
+3. **"Aceptar"**: aparece `gtag/js?id=G-…` y un `collect`; en GA4 → Informes → **Tiempo real** se ve 1 usuario.
+4. **Arrepentirse** (enlace del footer → "Rechazar"): se apagan las cookies y los envíos.
+5. Un envío real del formulario: aparece `generate_lead` en Tiempo real; recargar la página de gracias no lo repite.
+
+Para probar en local sin tocar la propiedad real: `.env.local` con `PUBLIC_GA4_ID=G-TEST000000` y `npm run dev` (borrar
+el archivo después; `npm run validate` con ese ID: `PUBLIC_GA4_ID=G-TEST000000 npm run validate`). Con un ID de prueba GA
+descarta los envíos.
+
+### 4. Cómo apagarlo
+
+Borrar la variable y volver a desplegar (otros 15 créditos). Mientras tanto el banner sigue protegiendo: solo se mide a
+quien acepta.
 
 ## CI/CD
 

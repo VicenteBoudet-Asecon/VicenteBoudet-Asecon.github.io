@@ -123,8 +123,9 @@ recorrido en navegador (Chromium aislado, nunca el Playwright MCP — ver "Puert
   (el **Project ID**, no el nombre) viven solo en ese entorno; el sitio "gerencia" se retiró el
   2026-12-02 (proyecto de Netlify, workflow, entorno y variables borrados). Primer despliegue: commit `bcc0761`.
 - **Variables del repositorio** (`vars.*`, las lee el job `build`): `PUBLIC_WEB3FORMS_KEY` (formulario activo,
-  entrega a `info@aseconsa.com`) y `SMOKE_FORM_LIVE=1`. **No** están definidas: `PUBLIC_GA4_ID` (GA4 queda para fin
-  de diciembre de 2026, agrupado con otros cambios para gastar un solo despliegue), `PUBLIC_TURNSTILE_SITEKEY`
+  entrega a `info@aseconsa.com`) y `SMOKE_FORM_LIVE=1`. **No** están definidas: `PUBLIC_GA4_ID` (GA4: despliegue
+  previsto el **2026-12-21**, un día antes de que se reinicie el ciclo de créditos de Netlify; el B3 ya está corregido y
+  la guía de configuración está en el README, "Google Analytics 4"), `PUBLIC_TURNSTILE_SITEKEY`
   (verificar el captcha es función de pago de Web3Forms: con el plan gratis no serviría) y
   `PUBLIC_GSC_VERIFICATION` (Search Console se verifica con un registro TXT en el DNS, sin desplegar).
 - `main` está protegido: exige pull request y el check `validate` en verde (el administrador puede saltárselo
@@ -277,7 +278,6 @@ cubre a cualquier navegador, así que no bloquea.
 | S9 | activar CMS | Decap 3.16.3 carga 94 trozos desde unpkg **sin SRI** (solo el archivo principal lo tiene). Mitigado con `script-src https://unpkg.com/decap-cms@3.16.3/dist/`, que solo protege cuando la CSP sea bloqueante. Arreglo de fondo: autoalojar Decap en `/cms/` (decisión: suma ~6 MB al repo) | `public/cms/index.html`, `public/_headers` | security |
 | S8 | activar CMS | El login solo se completa si `/cms` se abre desde `https://aseconsa.com` (el `base_url`) y `www` redirige al apex; el chequeo `message.source === window.opener` solo se probó en simulación → confirmarlo en el primer login real | `cms-callback.mjs`, `cms/config.yml` | security + deploy |
 | S11 | activar CMS o CSP-report | Riesgo residual bajo, no verificable sin Netlify real: si el runtime de Functions v2 construye `req.url` a partir del `Host` que manda el cliente (en vez de la URL canónica del sitio), un `Host` falsificado podría cambiar qué `hostPropio` usan `cms-callback.mjs` y `csp-report.mjs` para filtrar. Impacto bajo (no hay fuga de datos, solo cambiaría qué se acepta) | `cms-callback.mjs`, `csp-report.mjs` | security |
-| B3 | activar GA4 | `generate_lead` de respaldo se dispara en cualquier visita a `/gracias` sin marca de sesión | `gracias.astro:89-102`, `en/thank-you.astro` | backend |
 | B4 | activar Turnstile | Falta `turnstile.reset()` tras un error; Cloudflare no figura en la política; el script se carga en todas las páginas | `leadForm.js`, `Layout.astro` | backend |
 | B5 | — | Enlaces internos sin barra final → un 301 extra por clic (aviso de la sección 20 del validador, el único aviso que queda). La raíz es `path()`/`routes` en `src/i18n/config.js`, el `redirect` del formulario y las páginas de `redirects` de `astro.config.mjs` | `src/i18n/config.js`, `LeadForm.astro`, `astro.config.mjs` | backend |
 | P1 | — | **Decisión pendiente del usuario**: las `PUBLIC_*` pasaron a leerse como **variables del repositorio** (`vars.*`), porque el job `build` va sin entorno y no ve los secrets de `production`. Si alguien las carga como secret del entorno, llegan vacías (el resumen del run lo muestra) | `deploy-production.yml` | deploy + security |
@@ -309,9 +309,9 @@ Solapes: el dueño de la zona decide; los demás reportan el hallazgo y no lo pa
 
 Lista completa en el plan (`orquestador-necesito-que-hagamos-greedy-harbor.md`, sección
 "Pendientes de negocio"). **Hecho**: las 4 legales confirmadas por el abogado (2026-12-01, incluida la política
-frente a la Ley 21.719), el acceso a la zona DNS (cPanel de denial) y el corte. **Pendiente hoy**: GA4 (a fin de
-diciembre: propiedad con cuenta del estudio, retención en 14 meses, `PUBLIC_GA4_ID` y un despliegue), Search
-Console (TXT en el DNS y enviar el sitemap), la retención mínima de envíos en el panel de Web3Forms, la revisión de
+frente a la Ley 21.719), el acceso a la zona DNS (cPanel de denial), el corte y Search Console (propiedad de Dominio
+verificada por TXT, sitemap con 32 páginas). **Pendiente hoy**: GA4 (el estudio crea la propiedad hasta el
+2026-12-17, con cuenta del estudio y retención en 14 meses; despliegue el 2026-12-21; guía en el README), la retención mínima de envíos en el panel de Web3Forms, la revisión de
 `/tecnologia` y de las 5 notas de Novedades (provisorias), el número de WhatsApp y quién contesta, el contenido del
 lead magnet revisado por el estudio, fotos de mejor calidad de Fernanda y Thomas, la dotación real, y la GitHub
 OAuth App + variables en Netlify para `/cms`.
