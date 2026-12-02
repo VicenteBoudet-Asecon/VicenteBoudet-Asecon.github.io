@@ -349,45 +349,18 @@ git revert <commit>                     # (en la carpeta de gerencia) deshace UN
 Para publicar lo de gerencia, se revisa ese diff y se lleva a `main` (merge de la rama o
 `git cherry-pick` de las entregas buenas): el original solo cambia cuando alguien lo decide. La
 carpeta `cambios/` (los archivos archivados) no afecta el build. La rama `gerencia` **solo se respalda
-en GitHub con `--push`**; sin él existe únicamente en este equipo.
+en GitHub con `--push`**; sin él existe únicamente en este equipo (la rama remota se borró el 2026-12-02 y
+`--push` la vuelve a crear).
 
-### Segundo sitio publicado: gerencia en Netlify
+### Sitio de gerencia en Netlify: retirado
 
-Para ver el sitio con los cambios de la gerencia en una URL propia y compararlo con el preview (que
-muestra el original), `.github/workflows/deploy-gerencia.yml` publica la rama `gerencia` en un sitio
-de Netlify **aparte** cada vez que se le hace push (o a mano, eligiendo la rama `gerencia`). Lo que
-conviene saber:
-
-- **No es producción.** Es otro sitio de Netlify, con su propio `NETLIFY_SITE_ID` y su propio entorno
-  de GitHub (`gerencia`). Publica con `--alias=gerencia`, nunca con `--prod`: aunque por error se
-  cargara el ID del sitio de producción, un alias no reemplaza su despliegue principal.
-- **No lleva el editor** y **no se indexa** (`robots.txt` con `Disallow: /` y `X-Robots-Tag:
-  noindex`). Es solo para mirar: si la gerencia siguiera editando ahí, sus descargas hablarían del
-  texto de gerencia y no del original, y `npm run cambios` (que busca el texto original) dejaría de
-  encontrarlas. Se edita en el preview; ahí se mira.
-- Mismo esquema que producción: `build` (con todo el código de terceros) no tiene secretos; `deploy`
-  es el único con el token, no instala nada y publica el mismo `dist/` que pasó `npm run validate`.
-- **Está apagado hasta que se configure**: mientras `GERENCIA_DEPLOY_ENABLED` no sea `true`, los jobs
-  se omiten (no fallan en cada push).
-- **Quién puede verlo lo decide Netlify**: la URL del alias (`gerencia--<sitio>.netlify.app`) responde
-  401 a quien no haya iniciado sesión en Netlify (la protección de las URL que no son la principal del
-  sitio), mientras la URL principal del sitio queda pública. Con la protección, solo ven el sitio de
-  gerencia las personas del equipo de Netlify; quien necesite verlo sin cuenta (p. ej. la gerencia)
-  requiere cambiar esa protección en los ajustes de acceso del sitio. El workflow acepta ambos casos:
-  con 401/403 avisa que está protegido (y no puede leer `robots.txt` desde Actions); con 200 verifica
-  `Disallow: /` y `X-Robots-Tag: noindex`.
-
-Para activarlo (necesita cuentas, no es código):
-
-1. **Netlify**: crear un sitio nuevo, p. ej. `asecon-gerencia`, con "Deploy manually" (sin conectar el
-   repositorio: la integración git de Netlify no se usa). Copiar su **Site ID** (el API ID, no el
-   nombre) y tener un *personal access token* (puede ser el mismo que usa producción).
-2. **GitHub** → Settings → Environments → `gerencia` (ya existe, restringido a la rama `gerencia`) →
-   *Secrets*: `NETLIFY_AUTH_TOKEN` y `NETLIFY_SITE_ID`.
-3. **GitHub** → Settings → Secrets and variables → Actions → *Variables*: `GERENCIA_SITE_URL` =
-   `https://gerencia--<nombre-del-sitio>.netlify.app` y, al final, `GERENCIA_DEPLOY_ENABLED` = `true`.
-4. Push a `gerencia` (o Actions → *Deploy gerencia* → *Run workflow* con la rama `gerencia`). El job
-   comprueba que el sitio responde y que no se indexa.
+Hubo un segundo sitio de Netlify (`asecon-gerencia`, con el workflow `deploy-gerencia.yml`) que publicaba la
+rama `gerencia` en una URL propia, para compararla con el preview. **Se retiró el 2026-12-02**: se borraron el
+proyecto de Netlify, el workflow, las variables `GERENCIA_*` y el entorno `gerencia` de GitHub, y la rama
+`gerencia` de GitHub (en el equipo sigue existiendo la carpeta hermana, si se usó, y `npm run respaldar -- …
+--push` vuelve a crear la rama remota). Para comparar lo de la gerencia con el original basta
+`git diff main..gerencia` (arriba). Si algún día hiciera falta publicarlo otra vez, hay que crear de nuevo el
+proyecto de Netlify, el entorno, un token y el workflow (el archivo está en el historial de git).
 
 ### Aplicar un archivo a mano (equipo web)
 

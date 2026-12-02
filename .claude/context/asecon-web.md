@@ -71,9 +71,9 @@ recorrido en navegador (Chromium aislado, nunca el Playwright MCP — ver "Puert
   archivo `cambios-*.json` a `src/` (README, "Editor visual del preview"). **Dos proyectos**: el original (`main`, esta
   carpeta) y el de gerencia (rama `gerencia`, carpeta hermana `asecon-astro-gerencia`, creada por `npm run respaldar` con
   `git worktree`); `scripts/respaldar-cambios.mjs` archiva cada descarga en `cambios/` de esa rama junto con su informe y
-  los cambios en `src/`, en un commit, y rechaza aplicar sobre `main`. La rama `gerencia` se publica en un **sitio de Netlify
-  aparte** (`deploy-gerencia.yml`: entorno `gerencia`, `--alias=gerencia` sin `--prod`, sin editor, no indexable, apagado hasta
-  que `GERENCIA_DEPLOY_ENABLED=true`); no es producción y no cambia nada de "Despliegue hoy". Cada descarga del editor es ACUMULATIVA y habla del
+  los cambios en `src/`, en un commit, y rechaza aplicar sobre `main`. El **sitio de Netlify de gerencia**
+  (workflow `deploy-gerencia.yml`, entorno `gerencia`, variables `GERENCIA_*`) se **retiró el 2026-12-02**, junto con la
+  rama `gerencia` de GitHub (`npm run respaldar -- … --push` la vuelve a crear); no cambia nada de "Despliegue hoy". Cada descarga del editor es ACUMULATIVA y habla del
   texto original: el aplicador lleva el registro `cambios/estado.json` (texto original → qué hay puesto y quién lo pidió) y con él reconoce lo ya
   aplicado. El editor pide el nombre la primera vez y estampa cada cambio (`by`); si OTRA persona toca un texto ya cambiado hay un
   **conflicto** que no se pisa (informe + commit), salvo `--pisar`. No hay cuentas: el nombre es declarativo. **Solo existe en el preview**: `PUBLIC_EDITOR=1`
@@ -120,8 +120,8 @@ recorrido en navegador (Chromium aislado, nunca el Playwright MCP — ver "Puert
   (`gh workflow run deploy-production.yml --ref main` o la pestaña Actions). Tres jobs: `build` (sin secretos:
   build + validate + artefacto), `deploy` (único con `environment: production`, con revisor: **lo aprueba el
   usuario**; CLI con `--no-build`) y `smoke` (contra el `deploy_url`). `NETLIFY_AUTH_TOKEN` y `NETLIFY_SITE_ID`
-  (el **Project ID**, no el nombre) viven solo en ese entorno; el sitio "gerencia" quedó desactivado
-  (`GERENCIA_DEPLOY_ENABLED=false`) y sin token. Primer despliegue: commit `bcc0761`.
+  (el **Project ID**, no el nombre) viven solo en ese entorno; el sitio "gerencia" se retiró el
+  2026-12-02 (proyecto de Netlify, workflow, entorno y variables borrados). Primer despliegue: commit `bcc0761`.
 - **Variables del repositorio** (`vars.*`, las lee el job `build`): `PUBLIC_WEB3FORMS_KEY` (formulario activo,
   entrega a `info@aseconsa.com`) y `SMOKE_FORM_LIVE=1`. **No** están definidas: `PUBLIC_GA4_ID` (GA4 queda para fin
   de diciembre de 2026, agrupado con otros cambios para gastar un solo despliegue), `PUBLIC_TURNSTILE_SITEKEY`
