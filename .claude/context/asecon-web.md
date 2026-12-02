@@ -3,19 +3,22 @@
 Todos los agentes de `.claude/agents/` leen este archivo antes de tocar nada.
 Si algo de aquí ya no es cierto, corrígelo aquí (no lo dupliques en cada agente).
 
-Última puesta al día: **2026-09-24**, revisión completa previa al despliegue (QA, seguridad,
-despliegue y backend en paralelo) — ver "Defectos abiertos" más abajo. Plan del proyecto:
+Última puesta al día: **2026-12-02**, tras el lanzamiento a producción (2026-12-01). La revisión
+completa previa al despliegue es del 2026-09-24 (QA, seguridad, despliegue y backend en paralelo) — ver
+"Defectos abiertos" más abajo. Plan del proyecto:
 `C:\Users\nt8as\.claude\plans\orquestador-necesito-que-hagamos-greedy-harbor.md` (Fase 8).
 
-**Estado en una línea:** el sitio está construido y el preview funciona, pero **no se despliega a
-producción hasta tener acceso a la zona DNS** (decisión del usuario, 2026-09-24). Mientras tanto se
-cierran los defectos abiertos y, como mucho, se despliega a `*.netlify.app` para probar.
+**Estado en una línea:** el sitio está **en producción desde el 2026-12-01**: `https://aseconsa.com` lo
+sirve Netlify (commit `bcc0761`), con HTTPS válido y el correo del estudio intacto. El preview de GitHub
+Pages sigue siendo el ambiente de pruebas. **Un cambio solo llega a `aseconsa.com` si se lanza a mano
+`deploy-production.yml` y el usuario aprueba el job `deploy`** (15 créditos de Netlify cada vez); "subir y
+unir" un PR actualiza únicamente el preview.
 
 ## Qué es
 
 Sitio público de **Asecon S.A.** (estudio tributario/contable/auditoría, Chile),
 en **Astro 4 + Tailwind 3**, **salida estática** (sin adapter, sin SSR).
-Dominio de producción previsto: `https://aseconsa.com` (DNS todavía sin cortar).
+Dominio de producción: `https://aseconsa.com` (DNS cortado el 2026-12-01).
 Español en la raíz, inglés bajo `/en/`.
 
 **Hosting: preview en GitHub Pages, producción en Netlify** (ver "Despliegue hoy"). La
@@ -101,41 +104,67 @@ recorrido en navegador (Chromium aislado, nunca el Playwright MCP — ver "Puert
 
 ## Despliegue hoy
 
+**Producción está viva desde el 2026-12-01** (lanzamiento en una noche, con un ensayo previo a `*.netlify.app`).
+
 - `.github/workflows/deploy-preview.yml` publica en **GitHub Pages** en cada push a `main`,
   con `PREVIEW_SITE_URL=https://vicenteboudet-asecon.github.io` y sobrescribiendo `dist/robots.txt`
-  con `Disallow: /` para que el preview **no** se indexe. No cambia con la decisión de producción.
-- **Producción: Netlify.** `.github/workflows/deploy-production.yml` despliega ahí con el CLI de
-  Netlify (versión exacta, no una acción de terceros), pero sigue **sin habilitarse solo**
-  (`workflow_dispatch` únicamente). **El entorno `production` ya existe** en GitHub (revisores
-  obligatorios, solo ramas protegidas) y **ya tiene cargados `NETLIFY_AUTH_TOKEN` y `NETLIFY_SITE_ID`**
-  (comprobado el 2026-09-24): el workflow está a una aprobación de desplegar. Ninguna `PUBLIC_*` está
-  definida todavía, que es lo correcto para un primer despliegue con el formulario apagado.
-  El workflow tiene tres jobs: `build` (sin secretos: build + validate + artefacto), `deploy` (único
-  con `environment: production`; CLI con `--no-build`) y `smoke` (contra el `deploy_url`). **Se aprueba
-  el job `deploy`**, no el disparo. Las `PUBLIC_*` se leen como variables del repositorio (`vars.*`,
-  ver P1). Node 22.
-- **La integración git de Netlify no se usa**, y `netlify.toml` no declara `command` justamente para
-  eso: el despliegue tiene que pasar por el workflow, donde `npm run validate` corre contra el `dist/`
-  ya armado. Dos vías de despliegue significan una que se salta la puerta.
-- **El dominio no está vacío**: `aseconsa.com` sirve hoy un WordPress vivo, y el correo del estudio es
-  Microsoft 365 **en la misma zona DNS**, con un SPF que incluye la IP del WordPress. Por eso la zona
-  **no se mueve**: se cambian solo los registros del sitio. Ningún registro de correo se toca, nunca.
-- **Zona DNS real (comprobada en vivo el 2026-09-24, SOA `2026092001`)**:
-  - Apex: A `138.186.10.80` **y AAAA `2803:8240:310:16::2`** (este último no estaba en el plan). En el
-    corte hay que cambiar el A a `75.2.60.5` **y borrar el AAAA en el mismo cambio**; si no, IPv6 sigue
-    llegando al WordPress y Let's Encrypt no emite el certificado. El rollback recrea el AAAA.
-  - `www`: CNAME al apex (el WordPress lo redirige con 301). Pasa a CNAME a `<sitio>.netlify.app`.
-  - **No se tocan**: MX, TXT `MS=`, SPF, `_dmarc`, `selector1/selector2._domainkey`, `autodiscover`,
-    `mail`, y los subdominios de cPanel (`webmail`, `cpanel`, `whm`, `ftp`, `webdisk`, `cpcalendars`,
-    `cpcontacts`).
-  - `ns1`/`ns2.urano.denial.cl` viven **en el mismo servidor que el WordPress**: dar de baja ese
-    hosting podría llevarse la zona y el correo. Preguntarlo a denial antes de apagar nada.
-- **Lo que falta y depende de cuentas reales, no de código**: el **acceso a la zona DNS** (bloquea el
-  corte), y registrar la GitHub OAuth App del CMS (`Authorization callback URL` =
-  `https://aseconsa.com/api/callback`) — S1–S3 ya corregidos; faltan S8 y S9 antes de activar.
-- Netlify sí puede servir cabeceras HTTP propias (`public/_headers`), 301 reales (`public/_redirects`)
-  y funciones de servidor (`netlify/functions/`) — GitHub Pages no puede ninguna de las tres. Por eso
-  el preview se queda en GitHub Pages (no necesita ninguna) y la producción no.
+  con `Disallow: /` para que el preview **no** se indexe. Es el ambiente de pruebas: "subir y unir"
+  un PR actualiza **solo** el preview, no `aseconsa.com`.
+- **Producción: Netlify**, proyecto `aseconsa` (`aseconsa.netlify.app`), dentro de un equipo (organización) de
+  Netlify en **plan Free: 300 créditos al mes**, compartidos con cualquier otro proyecto del equipo. Cada
+  despliegue a producción cuesta 15 créditos y el ancho de banda también descuenta; al agotarse el plan se
+  **pausa** (mirar Usage & billing cada semana). El proyecto es **público** (los proyectos nuevos nacen
+  privados y piden iniciar sesión: Project configuration → General → Visitor access → Project visibility) y
+  **no tiene repositorio conectado**.
+- `.github/workflows/deploy-production.yml` es `workflow_dispatch` únicamente: se lanza a mano
+  (`gh workflow run deploy-production.yml --ref main` o la pestaña Actions). Tres jobs: `build` (sin secretos:
+  build + validate + artefacto), `deploy` (único con `environment: production`, con revisor: **lo aprueba el
+  usuario**; CLI con `--no-build`) y `smoke` (contra el `deploy_url`). `NETLIFY_AUTH_TOKEN` y `NETLIFY_SITE_ID`
+  (el **Project ID**, no el nombre) viven solo en ese entorno; el sitio "gerencia" quedó desactivado
+  (`GERENCIA_DEPLOY_ENABLED=false`) y sin token. Primer despliegue: commit `bcc0761`.
+- **Variables del repositorio** (`vars.*`, las lee el job `build`): `PUBLIC_WEB3FORMS_KEY` (formulario activo,
+  entrega a `info@aseconsa.com`) y `SMOKE_FORM_LIVE=1`. **No** están definidas: `PUBLIC_GA4_ID` (GA4 queda para fin
+  de diciembre de 2026, agrupado con otros cambios para gastar un solo despliegue), `PUBLIC_TURNSTILE_SITEKEY`
+  (verificar el captcha es función de pago de Web3Forms: con el plan gratis no serviría) y
+  `PUBLIC_GSC_VERIFICATION` (Search Console se verifica con un registro TXT en el DNS, sin desplegar).
+- `main` está protegido: exige pull request y el check `validate` en verde (el administrador puede saltárselo
+  en una emergencia).
+- **La integración git de Netlify no se usa** (el proyecto ni siquiera está conectado a GitHub) y `netlify.toml`
+  no declara `command`: el despliegue tiene que pasar por el workflow, donde `npm run validate` corre contra el
+  `dist/` ya armado. Dos vías de despliegue significan una que se salta la puerta.
+- **DNS actual de `aseconsa.com`** (zona en denial.cl, que no se movió; se edita en el Editor de zona del cPanel):
+  A `75.2.60.5` (balanceador de Netlify), **sin AAAA**, `www` CNAME a `aseconsa.netlify.app` (Netlify lo
+  redirige al apex con 301), TTL 300 s en esos tres (subirlo a ~3600 cuando lleve días estable). **Nunca se
+  tocan**: MX, TXT `MS=`, SPF, `_dmarc`, `selector1/selector2._domainkey`, `autodiscover`, `mail` ni los
+  subdominios de cPanel (`webmail`, `cpanel`, `whm`, `ftp`, `webdisk`, `cpcalendars`, `cpcontacts`). El correo
+  del estudio es Microsoft 365 en la misma zona, con un SPF que incluye la IP del WordPress.
+- **Rollback de DNS** (valores anteriores al corte): A `138.186.10.80`, **recrear el AAAA
+  `2803:8240:310:16::2`** y `www` como CNAME a `aseconsa.com`. Con TTL 300 tarda minutos. El **WordPress
+  sigue en ese servidor** y **no debe darse de baja**: `ns1`/`ns2.urano.denial.cl` y el cPanel
+  (`cpanel.aseconsa.com`, que no cambió) viven en el mismo equipo. Antes de cualquier decisión sobre ese
+  hosting, sacar un respaldo y hablar con denial. El WordPress solo tenía indexada la portada.
+- **Lecciones del lanzamiento**: (1) bajar el TTL **≥ 4 horas antes** (estaba en 14400 s): los resolvers con el
+  valor viejo siguen mostrando el WordPress hasta que expira, incluido el router de la oficina y algunos nodos
+  de Google DNS; (2) **no crear una zona de Netlify DNS** para el dominio: una zona inactiva junto al DNS
+  externo **bloquea el certificado**; si se creó, "Delete DNS zone" (no toca el DNS de denial); (3) Netlify
+  emite el certificado solo cuando el DNS ya apunta a él: hay minutos con certificado inválido tras el corte;
+  (4) probar contra el dominio real con un DNS limpio (`--resolve` a `75.2.60.5` o un resolver público), no con
+  el de la oficina; (5) tras guardar el CNAME de `www`, comprobar que quedó exactamente `aseconsa.netlify.app`
+  (sin el dominio pegado al final); (6) el plan Free de Netlify **inyecta su propio script** al final del
+  HTML (`/.netlify/scripts/hud`, con `data-account-tier="free"`): dibuja la insignia "Powered by Netlify" y una
+  ventana promocional ("Build your own site with Netlify"). No es del código del sitio, por eso no sale en
+  `dist/`. Se apaga en Netlify → Project configuration → General → **Powered by Netlify badge** → apagado → Save
+  (surte efecto en la siguiente petición, sin desplegar). Las cabeceras `Server: Netlify` y
+  `Cache-Status: "Netlify Edge"` no se pueden quitar.
+- **HSTS y CSP (S10, cerrado el 2026-12-01)**: en `/` y `/cms/` llega **una sola** CSP en Report-Only y un solo
+  HSTS. En el dominio propio sale el nuestro (`max-age=86400`, sin `includeSubDomains`); en `*.netlify.app`
+  Netlify impone el suyo (1 año con `includeSubDomains; preload`).
+- Netlify sirve cabeceras HTTP propias (`public/_headers`), 301 reales (`public/_redirects`) y funciones de
+  servidor (`netlify/functions/`) — GitHub Pages no puede ninguna de las tres. Por eso el preview se queda en
+  GitHub Pages (no necesita ninguna) y la producción no.
+- **Falta, y depende de cuentas reales, no de código**: registrar la GitHub OAuth App del CMS
+  (`Authorization callback URL` = `https://aseconsa.com/api/callback`; ya se puede probar porque el dominio está
+  cortado). S1–S3 ya están corregidos; faltan S8 y S9 antes de activar el CMS.
 
 ## Reglas duras (valen para los cinco agentes)
 
@@ -246,7 +275,6 @@ cubre a cualquier navegador, así que no bloquea.
 | # | Antes de | Defecto | Dónde | Dueño |
 |---|---|---|---|---|
 | S9 | activar CMS | Decap 3.16.3 carga 94 trozos desde unpkg **sin SRI** (solo el archivo principal lo tiene). Mitigado con `script-src https://unpkg.com/decap-cms@3.16.3/dist/`, que solo protege cuando la CSP sea bloqueante. Arreglo de fondo: autoalojar Decap en `/cms/` (decisión: suma ~6 MB al repo) | `public/cms/index.html`, `public/_headers` | security |
-| S10 | 1er despliegue | Comprobar en Netlify que `/` y `/cms/` reciben **una sola** CSP y **un solo** `Strict-Transport-Security` (Netlify inyecta su propio HSTS de 1 año en dominios propios; hay que ver que el nuestro lo reemplace) — `curl -sI` en `*.netlify.app` y otra vez en el dominio | Netlify | deploy + security |
 | S8 | activar CMS | El login solo se completa si `/cms` se abre desde `https://aseconsa.com` (el `base_url`) y `www` redirige al apex; el chequeo `message.source === window.opener` solo se probó en simulación → confirmarlo en el primer login real | `cms-callback.mjs`, `cms/config.yml` | security + deploy |
 | S11 | activar CMS o CSP-report | Riesgo residual bajo, no verificable sin Netlify real: si el runtime de Functions v2 construye `req.url` a partir del `Host` que manda el cliente (en vez de la URL canónica del sitio), un `Host` falsificado podría cambiar qué `hostPropio` usan `cms-callback.mjs` y `csp-report.mjs` para filtrar. Impacto bajo (no hay fuga de datos, solo cambiaría qué se acepta) | `cms-callback.mjs`, `csp-report.mjs` | security |
 | B3 | activar GA4 | `generate_lead` de respaldo se dispara en cualquier visita a `/gracias` sin marca de sesión | `gracias.astro:89-102`, `en/thank-you.astro` | backend |
@@ -259,8 +287,9 @@ cubre a cualquier navegador, así que no bloquea.
 **Dependencias:** Astro 4.16.19 tiene 18 avisos (1 crítico) que **no aplican** a esta salida estática
 sin `astro:assets` (auditado el 2026-09-24); no hay parche en 4.x y el arreglo es migrar a Astro 7 →
 **después del lanzamiento**. Regla mientras tanto: no usar `astro:assets` sobre imágenes del CMS. Vite
-afecta solo a `npm run dev` en Windows (no usar `--host`). Dependabot: mergear #1–#4 (Actions) antes
-del primer despliegue; **no** mergear #6–#8 (Astro 7, Tailwind 4) antes del lanzamiento — fallan en CI.
+afecta solo a `npm run dev` en Windows (no usar `--host`). Dependabot (2026-12-02): hay 8 PR abiertos; se pueden unir los de Actions (#12, #13, #15). Astro 7 y
+Tailwind 4 (#27, #24, #8) y `@netlify/blobs` 11 (#25) se evalúan aparte, ya lanzado el sitio (los de Astro 7 y
+Tailwind 4 fallaban en CI).
 
 ## Quién manda en qué
 
@@ -279,11 +308,10 @@ Solapes: el dueño de la zona decide; los demás reportan el hallazgo y no lo pa
 ## Pendientes de negocio (no son defectos de código)
 
 Lista completa en el plan (`orquestador-necesito-que-hagamos-greedy-harbor.md`, sección
-"Pendientes de negocio"). Los más bloqueantes hoy: el visto bueno del abogado sobre las legales (el
-texto ya rige y los datos están completos; lo que falta es su firma para hacerlas indexables),
-configurar en el panel de Web3Forms la retención mínima de envíos, y al crear la propiedad de GA4
-dejar la retención en 14 meses (la política lo afirma), revisión de `/tecnologia`, número de WhatsApp
-y quién contesta, contenido del lead
-magnet revisado por el estudio, apellido/foto de Fernanda, la
-dotación real, GitHub OAuth App + variables en Netlify para `/cms`, y **el acceso a la zona
-DNS de `aseconsa.com` en denial.cl** — que hoy es lo que frena el despliegue a producción.
+"Pendientes de negocio"). **Hecho**: las 4 legales confirmadas por el abogado (2026-12-01, incluida la política
+frente a la Ley 21.719), el acceso a la zona DNS (cPanel de denial) y el corte. **Pendiente hoy**: GA4 (a fin de
+diciembre: propiedad con cuenta del estudio, retención en 14 meses, `PUBLIC_GA4_ID` y un despliegue), Search
+Console (TXT en el DNS y enviar el sitemap), la retención mínima de envíos en el panel de Web3Forms, la revisión de
+`/tecnologia` y de las 5 notas de Novedades (provisorias), el número de WhatsApp y quién contesta, el contenido del
+lead magnet revisado por el estudio, fotos de mejor calidad de Fernanda y Thomas, la dotación real, y la GitHub
+OAuth App + variables en Netlify para `/cms`.
