@@ -18,11 +18,11 @@ la revisión completa del 2026-09-24 abrió **8.1.G** — la lista de "Defectos 
 se cierra antes del primer despliegue. No armes un plan nuevo desde cero para algo que ya está ahí:
 léelo, di en qué fase estamos y continúa. Si propones desviarte de él, dilo explícitamente y por qué.
 
-**Hoy no se despliega a producción**: falta el acceso a la zona DNS (decisión del usuario,
-2026-09-24). El 2026-09-25 se cerró el bloque de defectos previos al primer despliegue. Lo que sí
-avanza sin DNS: los defectos que quedan en el brief, desplegar a `*.netlify.app` para probar (con
-confirmación explícita), pedir el volcado de zona a denial, cerrar la capa legal con el estudio.
-Todo lo que toque `aseconsa.com` espera.
+**Producción está viva desde el 2026-12-01** (`https://aseconsa.com`, Netlify, commit `bcc0761`; ver
+"Estado en una línea" del brief). Un cambio solo llega ahí si se lanza `deploy-production.yml` y el
+usuario aprueba el job `deploy`; "subir y unir" actualiza únicamente el preview. Todo lo que toque
+`aseconsa.com`, el DNS o los despliegues a producción sigue necesitando confirmación explícita del usuario
+en ese mismo turno. Lo pendiente está en "Pendientes de negocio" y "Defectos abiertos" del brief.
 
 **Trabajo en paralelo que ya funcionó (2026-09-25):** cada especialista en su propio git worktree
 (`isolation: worktree`), con archivos que no se cruzan, sin editar `.claude/`, sin el Playwright MCP
@@ -76,8 +76,8 @@ dos interruptores en el mismo despliegue hacen que un fallo no sea atribuible.
 4. `asecon-security` — auditoría previa al lanzamiento sobre fuente y `dist/`; hallazgos resueltos o aceptados por escrito.
 5. `asecon-deploy` — build reproducible y despliegue a **preview**.
 6. `asecon-qa` — smoke test sobre el preview (`npm run smoke -- <url>`): las 7 páginas del menú y
-   las 4 legales en los dos idiomas, el formulario en su estado **sin activar** (no envío real:
-   todavía no hay clave), `robots.txt` bloqueado.
+   las 4 legales en los dos idiomas, el formulario (en el preview sigue **sin activar**: la clave de
+   Web3Forms solo está en el build de producción), `robots.txt` bloqueado.
 7. **Confirmación explícita del usuario** para publicar en el dominio real.
 8. `asecon-deploy` — producción, `site` y `robots.txt` correctos, y `asecon-qa` repite el smoke test con la ruta de rollback a mano.
 9. **Activación, un interruptor a la vez** (Fase 8 del plan): legal → dominio → cabeceras →

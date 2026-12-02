@@ -697,12 +697,15 @@ siga siendo posible. Cuándo y cómo subirlo está escrito junto a la cabecera, 
 Antes de volver bloqueante la CSP, y en el primer despliegue a `*.netlify.app`, comprobar con
 `curl -sI https://<sitio>/cms/` que `/cms` recibe **una sola** `Content-Security-Policy` (la
 documentación de Netlify no dice qué hace cuando dos reglas calzan con la misma ruta; si las
-juntara, Decap dejaría de cargar) y una sola `Strict-Transport-Security`.
+juntara, Decap dejaría de cargar) y una sola `Strict-Transport-Security`. **Comprobado el 2026-12-01** en el primer despliegue: `/` y
+`/cms/` reciben una sola CSP en Report-Only y un solo HSTS; en el dominio propio sale el HSTS nuestro
+(`max-age=86400`) y en `*.netlify.app` el de la plataforma.
 
 ## Runbook de activación
 
-El sitio está **construido pero sin activar**: cada canal existe en el código y queda inerte hasta
-que su dato real aparece. Esta tabla es el índice de todos los interruptores — qué enciende cada
+El sitio está **en producción desde el 2026-12-01**. Cada canal existe en el código y queda inerte hasta
+que su dato real aparece: hoy están encendidos el formulario (Web3Forms) y las 4 legales indexables; siguen
+apagados GA4 (previsto para fin de diciembre), Turnstile, WhatsApp, la guía descargable y el CMS. Esta tabla es el índice de todos los interruptores — qué enciende cada
 uno, dónde se configura y cómo se comprueba que quedó bien. El orden de encendido y sus
 dependencias están en la Fase 8 del plan del proyecto.
 
@@ -720,8 +723,8 @@ dependencias están en la Fase 8 del plan del proyecto.
 | `PUBLIC_ENABLE_ADMIN` | Solo en local | Genera `/admin` en el build | **Nunca en producción.** Sin ella la página no existe en `dist/`, que es la única protección real en un sitio estático |
 | `PUBLIC_PREVIEW_CHANNELS` | `deploy-preview.yml` | Muestra los canales sin dato en estado maqueta | Ya activa en el preview. **Producción no la define y no debe hacerlo** |
 | `NETLIFY_AUTH_TOKEN`, `NETLIFY_SITE_ID` | Secrets del entorno `production` (ya cargados). `NETLIFY_SITE_ID` es el **API ID** del sitio, no su nombre | El despliegue a Netlify. Solo los ve el paso que publica, en el job `deploy` | El workflow `deploy-production.yml` completa y `npm run smoke` corre contra el `deploy_url` de ese despliegue. Si faltan, el paso falla antes de publicar nada |
-| **Registros del sitio en el DNS** | En **denial.cl**, el proveedor de DNS actual | Que `aseconsa.com` sirva este sitio en vez del WordPress | En un mismo cambio: el A del apex de `138.186.10.80` a `75.2.60.5`, **borrar el AAAA del apex** (`2803:8240:310:16::2`; si queda, IPv6 sigue en el WordPress y Let's Encrypt no emite), y `www` a un CNAME al subdominio `.netlify.app`. **No se toca ningún registro de correo** (MX, SPF, DKIM, DMARC, `autodiscover`, `mail`) ni los subdominios de cPanel. El rollback recrea el AAAA — ver la Fase 8 del plan |
-| `GITHUB_OAUTH_CLIENT_ID`, `..._SECRET` | Variables de entorno del sitio en **Netlify**, con alcance Functions (`..._SECRET` marcada como secreta) | El login de `/cms` | Sin ellas, `/api/auth` responde "Editor no configurado todavía" — esa respuesta es la señal de que el despliegue está bien. Netlify las fija al desplegar: **después de cargarlas hay que volver a disparar el workflow**. El callback de la OAuth App exige el dominio final, así que **no se puede probar antes del corte de DNS** |
+| **Registros del sitio en el DNS** | En **denial.cl**, el proveedor de DNS actual (Editor de zona del cPanel) | Que `aseconsa.com` sirva este sitio en vez del WordPress | **Hecho el 2026-12-01**, en un mismo cambio: el A del apex de `138.186.10.80` a `75.2.60.5`, **borrar el AAAA del apex** (`2803:8240:310:16::2`; si queda, IPv6 sigue en el WordPress y Let's Encrypt no emite), y `www` a un CNAME a `aseconsa.netlify.app`. **No se toca ningún registro de correo** (MX, SPF, DKIM, DMARC, `autodiscover`, `mail`) ni los subdominios de cPanel. Rollback: volver a los valores anteriores y recrear el AAAA. Antes: bajar el TTL a 300 s con ≥ 4 h de anticipación. **No crear una zona de Netlify DNS** (bloquea el certificado). Detalle y lecciones: `.claude/context/asecon-web.md`, "Despliegue hoy" |
+| `GITHUB_OAUTH_CLIENT_ID`, `..._SECRET` | Variables de entorno del sitio en **Netlify**, con alcance Functions (`..._SECRET` marcada como secreta) | El login de `/cms` | Sin ellas, `/api/auth` responde "Editor no configurado todavía" — esa respuesta es la señal de que el despliegue está bien. Netlify las fija al desplegar: **después de cargarlas hay que volver a disparar el workflow**. El callback de la OAuth App exige el dominio final (`https://aseconsa.com/api/callback`); el corte de DNS ya se hizo (2026-12-01), así que se puede probar |
 | `SMOKE_FORM_LIVE`, `SMOKE_ADMIN_ENABLED` | En la línea de comando del smoke test; en `deploy-production.yml`, variables del repositorio | Qué estado espera encontrar el smoke test | `SMOKE_FORM_LIVE=1 npm run smoke -- <url>`. Por defecto asumen "todavía sin activar" y fallan si encuentran lo contrario |
 | `SMOKE_CANONICAL_ORIGIN` | Fija en `deploy-production.yml` (`https://aseconsa.com`) | Que el smoke pida las páginas a la URL del despliegue (`*.netlify.app`) pero espere canonical, hreflang y sitemap en el dominio real | La define el workflow; no se toca. A mano, contra el dominio ya cortado, no hace falta: `SMOKE_NETLIFY=1 npm run smoke -- https://aseconsa.com` |
 | `SMOKE_NETLIFY` | Fija en `deploy-production.yml` (`1`) | Que el smoke exija lo que solo sirve Netlify: las cabeceras de `public/_headers`, la CSP en Report-Only (y la propia de `/cms/`) y las 301 reales de `public/_redirects` | Sin ella esas comprobaciones quedan en `[n/a]`, que es lo correcto contra el preview de GitHub Pages. Contra producción, a mano, va siempre |
@@ -760,14 +763,24 @@ pide ≥22.13), con permisos de solo lectura salvo donde se publica.
      se piden ahí, pero canonical, hreflang y sitemap se esperan en el dominio real) y
      `SMOKE_NETLIFY=1` (exige las cabeceras, la CSP en Report-Only, la CSP de `/cms/` y las 301
      reales, que solo sirve Netlify). Nunca contra `url`, el dominio principal del sitio: en
-     cuanto se agrega `aseconsa.com` en Netlify pasa a ser ese, que antes del corte de DNS es el
-     WordPress. Tras el corte, el dominio se prueba a mano con
-     `SMOKE_NETLIFY=1 npm run smoke -- https://aseconsa.com`.
+     cuanto se agrega `aseconsa.com` en Netlify pasa a ser ese (antes del corte del 2026-12-01 era el
+     WordPress). Tras el corte, el dominio se prueba a mano con
+     `SMOKE_NETLIFY=1 npm run smoke -- https://aseconsa.com`, desde una red con DNS limpio (una red con la
+     caché vieja del WordPress daría resultados falsos).
 - **La integración git de Netlify no se usa, a propósito** (ver `netlify.toml`): el despliegue
   sale del workflow, donde `npm run validate` corre contra el `dist/` ya armado antes de
   publicar. Conectar además el repo a Netlify daría dos vías de despliegue y una de ellas se
   saltaría la puerta. Lo que lo impide de verdad es `--no-build` más "Stop builds" en el panel
   de Netlify, no que `netlify.toml` omita `command`.
+- **Publicar un cambio a producción** (desde el 2026-12-01 `aseconsa.com` lo sirve Netlify): "subir y unir"
+  un PR actualiza **solo** el preview. Para que llegue al sitio real: `gh workflow run deploy-production.yml
+  --ref main` (o Actions → "Deploy to production (manual) — Netlify" → Run workflow en `main`), esperar el job
+  `build` y que el usuario apruebe `deploy` (Review deployments → `production`); el job `smoke` corre solo. Cada
+  despliegue cuesta 15 créditos del plan Free de Netlify (300 al mes): conviene agrupar cambios. `main` exige PR
+  y el check `validate`.
+- **Rollback de DNS** (si hiciera falta volver al WordPress): A de `aseconsa.com` a `138.186.10.80`, recrear el
+  AAAA `2803:8240:310:16::2` y `www` como CNAME a `aseconsa.com`, en el Editor de zona del cPanel de denial. No
+  se toca ningún registro de correo. Detalle y lecciones en `.claude/context/asecon-web.md`, "Despliegue hoy".
 - **Rollback en Netlify**: panel del sitio → Deploys → el despliegue anterior → "Publish
   deploy". Es inmediato y no pasa por Actions. Ojo: cada despliegue conserva las variables de
   entorno de Netlify que había al publicarse (las del CMS, por ejemplo). Si además se fija con

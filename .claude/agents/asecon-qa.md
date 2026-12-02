@@ -60,10 +60,11 @@ falla por un falso positivo, arregla el chequeo, no silencies la regla.
   Novedades, CTA de la portada, footer, teléfonos y correo como enlaces.
 - **Formulario de contacto**: campos requeridos, el checkbox de consentimiento **bloqueando** el
   envío si no está marcado, mensajes de error, y el recorrido **con JavaScript desactivado** (el
-  `action` nativo es el piso). Revisa la pestaña de red. **Hoy el formulario está deliberadamente
-  sin activar** (`PUBLIC_WEB3FORMS_KEY` vacía): lo que se comprueba es que el visitante vea el aviso
-  con las vías que sí funcionan y que **ningún clic produzca una navegación que parezca un éxito**,
-  no que llegue un correo. El envío real se prueba recién en el paso de activación (Fase 8).
+  `action` nativo es el piso). Revisa la pestaña de red. **En el preview el formulario sigue
+  deliberadamente sin activar** (sin `PUBLIC_WEB3FORMS_KEY`): ahí se comprueba que el visitante vea el aviso
+  con las vías que sí funcionan y que **ningún clic produzca una navegación que parezca un éxito**.
+  **En producción (desde el 2026-12-01) está activo**: el smoke exige `access_key` (`SMOKE_FORM_LIVE=1`) y el
+  envío real lo prueba una persona (debe llegar a `info@aseconsa.com`).
 - **Responsive**: 360 / 768 / 1280 px. Sin scroll horizontal, sin solapes, sin texto recortado,
   imágenes sin deformar, header usable en móvil.
 - **Accesibilidad**: recorrido completo por teclado con foco visible, orden de tabulación,
