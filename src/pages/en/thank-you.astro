@@ -79,18 +79,37 @@ const [before, accent] = c.thanks.title;
   // With JS: leadForm.js already fired generate_lead (and set
   // asecon-lead-fired) before we got here. Without JS: nobody fired it, so
   // we do it here — the guard avoids double-counting if JS did run.
+  //
+  // Only a REAL submission counts: the form's redirect carries `?ok=1` (see
+  // LeadForm.astro). Opening this page by hand, from a bookmark or by reloading it has no
+  // mark and counts nothing (defect B3). The mark is removed from the address bar as soon as
+  // it is used, so reloading or going back does not count the same submission twice.
   (function () {
     const params = new URLSearchParams(location.search);
+    const fromForm = params.get('ok') === '1';
     const src = params.get('src');
     let alreadyFired = false;
     try {
       alreadyFired = sessionStorage.getItem('asecon-lead-fired') === '1';
     } catch (e) {}
 
-    if (!alreadyFired) {
-      document.dispatchEvent(
-        new CustomEvent('asecon:lead', { detail: { state: 'ok', variant: 'no-js', source: src || 'contact-full' } })
-      );
+    // The event is sent on DOMContentLoaded, not immediately: tracking.js (the listener) lives in
+    // another module and, depending on the environment (the dev server, for one), this script can
+    // run before it and the event would be lost. Modules finish running before that event.
+    const count = () => {
+      if (fromForm && !alreadyFired) {
+        document.dispatchEvent(
+          new CustomEvent('asecon:lead', { detail: { state: 'ok', variant: 'no-js', source: src || 'contact-full' } })
+        );
+      }
+    };
+    if (document.readyState === 'complete') count();
+    else document.addEventListener('DOMContentLoaded', count);
+
+    if (fromForm && window.history && history.replaceState) {
+      params.delete('ok');
+      const rest = params.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
     }
   })();
 </script>

@@ -34,9 +34,12 @@ const c = getContent(lang);
 const L = c.contact.labels;
 
 const site = Astro.site ?? new URL('https://aseconsa.com');
-// El envío del lead magnet carga en /gracias un bloque de descarga propio
-// (ver gracias.astro); el resto llega a la misma página sin parámetros.
-const redirectTo = new URL(path('thanks', lang) + (variant === 'magnet' ? '?src=magnet' : ''), site).href;
+// A /gracias se llega siempre con `?ok=1`: es la marca de que hubo un envío real. La página
+// solo cuenta un contacto en Analytics (generate_lead) cuando la trae, y la quita de la barra
+// de direcciones; así entrar a mano a /gracias, usar un marcador o recargar no suma nada
+// (defecto B3 del brief). El envío del lead magnet suma además `src=magnet`, que carga en
+// /gracias un bloque de descarga propio (ver gracias.astro).
+const redirectTo = new URL(path('thanks', lang) + '?ok=1' + (variant === 'magnet' ? '&src=magnet' : ''), site).href;
 
 const subject =
   variant === 'short' ? c.contact.subjectHome : variant === 'magnet' ? c.contact.subjectMagnet : c.contact.subject;
