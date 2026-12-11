@@ -128,7 +128,7 @@ export const team = [
   // Contabilidad B
   { id: 'hector-rodriguez', name: 'Héctor Rodríguez', role: 'gerenteContabilidad', reportsTo: 'thomas-taub', area: 'contabilidad', img: '/team/hector-rodriguez.jpg' },
   { id: 'julian-de-la-cerda', name: 'Julián De la Cerda', role: 'supervisorContable', reportsTo: 'hector-rodriguez', area: 'contabilidad', img: '/team/julian-de-la-cerda.jpg' },
-  { id: 'andres-rosenblut', name: 'Andrés Rosenblut', role: 'asistenteContable', reportsTo: 'julian-de-la-cerda', area: 'contabilidad', img: null },
+  { id: 'andres-rosenblut', name: 'Andrés Rosenblut', role: 'asistenteContable', reportsTo: 'julian-de-la-cerda', area: 'contabilidad', img: '/team/andres-rosenblut.jpg' },
   { id: 'valentina-carcamo', name: 'Valentina Cárcamo', role: 'analistaContable', reportsTo: 'julian-de-la-cerda', area: 'contabilidad', img: '/team/valentina-carcamo.jpg' },
   { id: 'ignacio-rubio', name: 'Ignacio Rubio', role: 'analistaContable', reportsTo: 'julian-de-la-cerda', area: 'contabilidad', img: '/team/ignacio-rubio.jpg' },
   { id: 'margarita-valdivia', name: 'Margarita Valdivia', role: 'supervisorContable', reportsTo: 'hector-rodriguez', area: 'contabilidad', img: '/team/margarita-valdivia.jpg' },
@@ -149,7 +149,7 @@ export const team = [
   { id: 'wladimir-sanchez', name: 'Wladimir Sánchez', role: 'seniorTributario', reportsTo: 'osduald-suarez', area: 'impuestos', img: '/team/wladimir-sanchez.jpg' },
   { id: 'isaac-fernandez', name: 'Isaac Fernandez', role: 'asistenteTributario', reportsTo: 'osduald-suarez', area: 'impuestos', img: '/team/isaac-fernandez.jpg' },
   { id: 'kevin-castellano', name: 'Kevin Castellano', role: 'asistenteTributario', reportsTo: 'osduald-suarez', area: 'impuestos', img: '/team/kevin-castellano.jpg' },
-  { id: 'juan-candia', name: 'Juan Ignacio Candia', role: 'asistenteTributario', reportsTo: 'osduald-suarez', area: 'impuestos', img: null },
+  { id: 'juan-candia', name: 'Juan Ignacio Candia', role: 'asistenteTributario', reportsTo: 'osduald-suarez', area: 'impuestos', img: '/team/juan-candia.jpg' },
   { id: 'esteban-zurita', name: 'Esteban Zurita', role: 'asistenteTributario', reportsTo: 'osduald-suarez', area: 'impuestos', img: '/team/esteban-zurita.jpg' },
 
   // Administración
@@ -161,7 +161,7 @@ export const team = [
   { id: 'carolina-vera', name: 'Carolina Vera', role: 'gerenteRRHH', reportsTo: 'thomas-taub', area: 'rrhh', img: '/team/carolina-vera.jpg' },
   { id: 'boris-duran', name: 'Boris Durán', role: 'supervisorRRHH', reportsTo: 'carolina-vera', area: 'rrhh', img: '/team/boris-duran.jpg' },
   { id: 'mitzi-caro', name: 'Mitzi Caro', role: 'analistaRRHH', reportsTo: 'boris-duran', area: 'rrhh', img: '/team/mitzi-caro.jpg' },
-  { id: 'maria-sanhueza', name: 'María Paz Sanhueza', role: 'analistaRRHH', reportsTo: 'boris-duran', area: 'rrhh', img: null },
+  { id: 'maria-sanhueza', name: 'María Paz Sanhueza', role: 'analistaRRHH', reportsTo: 'boris-duran', area: 'rrhh', img: '/team/maria-sanhueza.jpg' },
   { id: 'guiarel-inostroza', name: 'Guiarel Inostroza', role: 'analistaRRHH', reportsTo: 'boris-duran', area: 'rrhh', img: '/team/guiarel-inostroza.jpg' },
   { id: 'gisselle-correa', name: 'Giselle Correa', role: 'supervisorRRHH', reportsTo: 'carolina-vera', area: 'rrhh', img: '/team/gisselle-correa.jpg' },
   { id: 'evelyn-escobar', name: 'Evelyn Escobar', role: 'analistaRRHH', reportsTo: 'boris-duran', area: 'rrhh', img: '/team/evelyn-escobar.jpg' },
