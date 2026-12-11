@@ -677,8 +677,8 @@ juntara, Decap dejaría de cargar) y una sola `Strict-Transport-Security`. **Com
 ## Runbook de activación
 
 El sitio está **en producción desde el 2026-12-01**. Cada canal existe en el código y queda inerte hasta
-que su dato real aparece: hoy están encendidos el formulario (Web3Forms) y las 4 legales indexables; siguen
-apagados GA4 (despliegue previsto el 2026-12-21, ver "Google Analytics 4" abajo), Turnstile, WhatsApp, la guía descargable y el CMS. Esta tabla es el índice de todos los interruptores — qué enciende cada
+que su dato real aparece: hoy están encendidos el formulario (Web3Forms), GA4 (desde el 2026-12-11, ver "Google Analytics 4" abajo) y
+las 4 legales indexables; siguen apagados Turnstile, WhatsApp, la guía descargable y el CMS. Esta tabla es el índice de todos los interruptores — qué enciende cada
 uno, dónde se configura y cómo se comprueba que quedó bien. El orden de encendido y sus
 dependencias están en la Fase 8 del plan del proyecto.
 
@@ -686,7 +686,7 @@ dependencias están en la Fase 8 del plan del proyecto.
 |---|---|---|---|
 | `PUBLIC_WEB3FORMS_KEY` | Variable del repositorio (Settings → Secrets and variables → Actions → **Variables**) | El formulario de contacto, que entrega a **`info@aseconsa.com`**. Sin ella el `<form>` no lleva `action` y su botón es `type="button"`: no puede enviarse ni por accidente | `curl -s <url>/contacto/` trae `access_key` no vacío y un `redirect` al dominio correcto. Y es el primer build en el que la sección 12 del validador deja de decir `[n/a]` |
 | `PUBLIC_TURNSTILE_SITEKEY` | Variable del repositorio | El captcha en el formulario | El HTML trae `class="cf-turnstile"` y un envío **todavía se acepta**. Solo *después* se exige el captcha en el panel de Web3Forms — al revés, todo envío se rechaza en silencio |
-| `PUBLIC_GA4_ID` | Variable del repositorio | GA4. Sin ella no se carga nada de Google ni aparece el banner de consentimiento | Con "Rechazar" en el banner, DevTools filtrado por `google` muestra **cero** peticiones; al aceptar aparece `gtag/js` |
+| `PUBLIC_GA4_ID` | Variable del repositorio (**cargada**; GA4 en producción desde el 2026-12-11) | GA4. Sin ella no se carga nada de Google ni aparece el banner de consentimiento | Con "Rechazar" en el banner, DevTools filtrado por `google` muestra **cero** peticiones; al aceptar aparece `gtag/js` |
 | `PUBLIC_GSC_VERIFICATION` | Variable del repositorio | El meta tag de Search Console | Es el **respaldo**: la vía preferida es un TXT en el DNS, que sobrevive a cambios de hosting. Si se verificó por TXT, esta variable se deja vacía |
 | `company.whatsapp` | `src/data/content.js` | El canal de WhatsApp en la barra fija y junto al formulario | Un clic real abre la conversación. Con el campo vacío el botón **no existe**, no aparece muerto |
 | `company.leadMagnetFile` | `src/data/content.js` | La franja de guía descargable y su entrega en `/gracias` | El PDF responde 200 con `content-type: application/pdf` |
@@ -709,25 +709,23 @@ apunten a la URL del preview en vez de al dominio real. En producción se deja s
 
 ## Google Analytics 4: configuración y puesta en marcha
 
-GA4 está **construido y probado, pero apagado en producción** hasta que exista la propiedad y se cargue
-`PUBLIC_GA4_ID`. Con él se sabe cuántas personas entran y qué hacen (clics en teléfono, correo y áreas de servicio,
-formulario). Solo mide a **quienes aceptan el banner de consentimiento** (opt-in estricto): las cifras son un
-**mínimo**, no el total de visitas. Para el volumen bruto sirve, mientras tanto, Netlify → Usage & billing (peticiones y
-ancho de banda por día).
+GA4 está **en producción desde el 2026-12-11** (propiedad `aseconsa.com`; ID de medición `G-0DF90C2X13`, que no es un
+secreto: va visible en el HTML). Con él se sabe cuántas personas entran y qué hacen (clics en teléfono, correo y áreas
+de servicio, formulario). Solo mide a **quienes aceptan el banner de consentimiento** (opt-in estricto): las cifras son
+un **mínimo**, no el total de visitas. Para el volumen bruto sirve, mientras tanto, Netlify → Usage & billing
+(peticiones y ancho de banda por día).
 
-### Calendario (el ciclo de créditos de Netlify se reinicia el 2026-12-22)
+### Estado y calendario
 
 El plan Free de Netlify da 300 créditos al mes que **no se acumulan**, y cada despliegue a producción cuesta 15. El
-despliegue de Analytics se hace al final del ciclo, con créditos que de todos modos se perderían:
+ciclo se reinicia el **2026-12-22**: para los próximos cambios conviene juntarlos y desplegar desde esa fecha.
 
 | Cuándo | Qué |
 |---|---|
-| 2026-12-02 | Código probado y guía lista (este apartado). Defecto B3 corregido (ver "Qué mide el sitio"). |
-| 2026-12-09 y 2026-12-16 | Mirar Netlify → Usage & billing: créditos usados y proyección al día 22. |
-| Hasta 2026-12-17 | El estudio crea la propiedad (paso 1) y entrega el ID de medición `G-XXXXXXXXXX`. |
-| 2026-12-18 a 2026-12-20 | Se carga `PUBLIC_GA4_ID` como variable del repositorio y se revisa que `main` tenga todo lo que debe salir. |
-| **2026-12-21** | Despliegue a producción (`deploy-production.yml`; lo aprueba el usuario) y verificación (paso 3). Condición: **al menos 15 créditos más un margen de ~30**, para no dejar el sitio pausado por el tráfico de los últimos días. Si no alcanza, se espera al reinicio del día 22. |
-| Desde 2026-12-22 | Primeras mediciones; primera lectura de informes hacia el 2027-01-05. |
+| 2026-12-02 | Código probado y guía lista. Defecto B3 corregido (ver "Qué mide el sitio"). Propiedad creada por el estudio y `PUBLIC_GA4_ID` cargada como variable del repositorio. |
+| **2026-12-11** | **Despliegue a producción** (commit `8c2fa26`; run `48827449626` de `deploy-production.yml`; costó 15 créditos). Estaba previsto para el 21, pero Netlify tenía 256,7 de 300 créditos y se adelantó. Verificado en `aseconsa.com` (ver paso 3). |
+| Pendiente | Paso 9 (eventos clave), parte B del paso 6 (activar el filtro "Internal Traffic"), paso 10 (Search Console) y paso 11 (segundo administrador). |
+| Hacia 2027-01-05 | Primera lectura de informes. |
 
 ### 1. Configuración de la propiedad (la hace el estudio, con una cuenta de Google **del estudio**, no personal)
 
@@ -743,18 +741,26 @@ En [analytics.google.com](https://analytics.google.com). Los nombres de los men�
 4. **Retención de datos**: Administrar → Recopilación y modificación de datos → Retención de datos → eventos:
    **14 meses** (por defecto son 2). La política de privacidad afirma 14 meses.
 5. **Datos compartidos**: Administrar → Recopilación y modificación de datos → Uso compartido de datos: desactivar todo
-   (productos y servicios de Google, benchmarking, asistencia técnica, especialistas de cuenta). **No** activar las
-   señales de Google.
-6. **Tráfico interno**: Flujo de datos → Configurar ajustes de etiqueta → Definir tráfico interno → agregar la IP
-   pública de la oficina (se ve buscando "mi IP" desde esa red). Luego Administrar → Filtros de datos → "Internal
-   Traffic" → pasar de "Prueba" a **Activo** una vez comprobado, para que el estudio no infle las cifras.
+   ("Productos y servicios de Google", "Contribuciones al modelo y estadísticas empresariales", "Asistencia técnica" y
+   "Recomendaciones para tu empresa"; los nombres cambian entre versiones). **No** activar las señales de Google.
+6. **Tráfico interno**, en dos partes. **A**: Flujo de datos → Configurar ajustes de etiqueta → Definir tráfico
+   interno → una regla con `traffic_type` = `internal` y la IP pública de la oficina (se ve buscando "mi IP" desde esa
+   red; la escribe quien administra GA4 y no se guarda en el repositorio). **B**: Administrar → Recopilación y
+   modificación de datos → Filtros de datos → "Internal Traffic", que nace en **Prueba**. En Prueba **no excluye
+   nada**: el tráfico de la oficina se registra normal y solo se etiqueta (en Explorar, dimensión "Test data filter
+   name" = "Internal Traffic", a las pocas horas). Se pasa a **Activo** solo después de ver esa marca en una visita
+   real desde la oficina: un filtro activo descarta esos datos para siempre y no se recuperan. Tampoco es
+   retroactivo: lo medido antes de activarlo se queda.
 7. **Referencias no deseadas**: en la misma pantalla de ajustes de etiqueta, agregar `web3forms.com` (el envío sin
    JavaScript vuelve desde ahí y partiría la sesión).
 8. **Definiciones personalizadas** (Administrar → Definiciones personalizadas → Dimensiones, ámbito **Evento**), con el
-   nombre de parámetro **exacto**: `cta`, `location`, `form_location`, `service_interest`, `link_domain` y `to`.
-9. **Eventos clave**: marcar `generate_lead` (el principal) y `contact_phone`, `contact_email` y, cuando se active,
-   `contact_whatsapp` y `file_download`. Un evento aparece en la lista recién después de recibir datos; hasta entonces se
-   puede crear a mano con "Nuevo evento clave" y el mismo nombre.
+   nombre de parámetro **exacto**: `cta`, `location`, `form_location`, `service_interest`, `link_domain`, `to` y
+   `method`. El ámbito y el parámetro no se pueden editar después de guardar, y el nombre no admite guiones. Solo
+   cuentan los datos desde que se crean: conviene crearlas antes de desplegar.
+9. **Eventos clave**: Administrar → Visualización de datos → Eventos clave → "Nuevo evento clave", con el nombre
+   exacto: `generate_lead` (el principal), `contact_phone` y `contact_email` y, cuando se active, `contact_whatsapp` y
+   `file_download`. Marcarlos **no es retroactivo**: conviene hacerlo en cuanto el sitio esté en producción. También
+   se pueden marcar con la estrella desde la lista de Eventos, cuando ya recibieron datos.
 10. **Vincular Search Console**: Administrar → Vínculos de productos → Search Console → la propiedad `aseconsa.com`
     (muestra las consultas de Google dentro de GA4).
 11. **Acceso**: sumar a otra persona del estudio como administradora, para no depender de una sola cuenta.
@@ -797,6 +803,14 @@ Probar en `https://aseconsa.com`, desde una red con DNS limpio:
 3. **"Aceptar"**: aparece `gtag/js?id=G-…` y un `collect`; en GA4 → Informes → **Tiempo real** se ve 1 usuario.
 4. **Arrepentirse** (enlace del footer → "Rechazar"): se apagan las cookies y los envíos.
 5. Un envío real del formulario: aparece `generate_lead` en Tiempo real; recargar la página de gracias no lo repite.
+
+**Verificado en `aseconsa.com` el 2026-12-11**: el HTML trae el ID y el banner, sin `gtag/js` ni cookies antes de decidir;
+"Rechazar" deja todo en cero y el banner no vuelve; con "Aceptar" aparecieron en Tiempo real `first_visit`,
+`session_start`, `page_view` (portada, Contacto y Gracias), `cta_click`, `form_start` y **un solo** `generate_lead`, y
+el correo de prueba llegó a `info@aseconsa.com`. Dos cuidados al repetir la prueba: acepta el banner **antes** de
+enviar el formulario y en el **mismo navegador** (sin consentimiento guardado no se mide nada, aunque el correo
+llegue), y recuerda que, con el filtro de tráfico interno en Prueba, las visitas desde la oficina **sí** se ven. Los
+datos de prueba del 11 de diciembre quedan en GA4 (el filtro no es retroactivo): ignorarlos al leer los informes.
 
 Para probar en local sin tocar la propiedad real: `.env.local` con `PUBLIC_GA4_ID=G-TEST000000` y `npm run dev` (borrar
 el archivo después; `npm run validate` con ese ID: `PUBLIC_GA4_ID=G-TEST000000 npm run validate`). Con un ID de prueba GA

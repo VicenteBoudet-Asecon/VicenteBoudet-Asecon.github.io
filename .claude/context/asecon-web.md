@@ -121,11 +121,12 @@ recorrido en navegador (Chromium aislado, nunca el Playwright MCP — ver "Puert
   build + validate + artefacto), `deploy` (único con `environment: production`, con revisor: **lo aprueba el
   usuario**; CLI con `--no-build`) y `smoke` (contra el `deploy_url`). `NETLIFY_AUTH_TOKEN` y `NETLIFY_SITE_ID`
   (el **Project ID**, no el nombre) viven solo en ese entorno; el sitio "gerencia" se retiró el
-  2026-12-02 (proyecto de Netlify, workflow, entorno y variables borrados). Primer despliegue: commit `bcc0761`.
+  2026-12-02 (proyecto de Netlify, workflow, entorno y variables borrados). Primer despliegue: commit `bcc0761` (2026-12-01). Segundo: `8c2fa26` (2026-12-11: GA4, redirect `?ok=1` del
+  formulario, sin la etiqueta `generator` y fotos nuevas del equipo; run `48827449626`, con 15 créditos de Netlify).
 - **Variables del repositorio** (`vars.*`, las lee el job `build`): `PUBLIC_WEB3FORMS_KEY` (formulario activo,
-  entrega a `info@aseconsa.com`) y `SMOKE_FORM_LIVE=1`. **No** están definidas: `PUBLIC_GA4_ID` (GA4: despliegue
-  previsto el **2026-12-21**, un día antes de que se reinicie el ciclo de créditos de Netlify; el B3 ya está corregido y
-  la guía de configuración está en el README, "Google Analytics 4"), `PUBLIC_TURNSTILE_SITEKEY`
+  entrega a `info@aseconsa.com`), `PUBLIC_GA4_ID` (`G-0DF90C2X13`: GA4 **en producción desde el 2026-12-11**; el ID no
+  es secreto; guía de configuración en el README, "Google Analytics 4") y `SMOKE_FORM_LIVE=1`. **No** están
+  definidas: `PUBLIC_TURNSTILE_SITEKEY`
   (verificar el captcha es función de pago de Web3Forms: con el plan gratis no serviría) y
   `PUBLIC_GSC_VERIFICATION` (Search Console se verifica con un registro TXT en el DNS, sin desplegar).
 - `main` está protegido: exige pull request y el check `validate` en verde (el administrador puede saltárselo
@@ -310,8 +311,10 @@ Solapes: el dueño de la zona decide; los demás reportan el hallazgo y no lo pa
 Lista completa en el plan (`orquestador-necesito-que-hagamos-greedy-harbor.md`, sección
 "Pendientes de negocio"). **Hecho**: las 4 legales confirmadas por el abogado (2026-12-01, incluida la política
 frente a la Ley 21.719), el acceso a la zona DNS (cPanel de denial), el corte y Search Console (propiedad de Dominio
-verificada por TXT, sitemap con 32 páginas). **Pendiente hoy**: GA4 (el estudio crea la propiedad hasta el
-2026-12-17, con cuenta del estudio y retención en 14 meses; despliegue el 2026-12-21; guía en el README), la retención mínima de envíos en el panel de Web3Forms, la revisión de
+verificada por TXT, sitemap con 32 páginas). GA4 quedó **en producción el 2026-12-11** (propiedad creada, probada de punta a punta con el formulario).
+**Pendiente hoy**: terminar la configuración de GA4 (marcar los eventos clave, activar el filtro "Internal Traffic"
+solo después de verlo en Prueba, vincular Search Console y sumar un segundo administrador; guía en el README), la
+retención mínima de envíos en el panel de Web3Forms, la revisión de
 `/tecnologia` y de las 5 notas de Novedades (provisorias), el número de WhatsApp y quién contesta, el contenido del
-lead magnet revisado por el estudio, fotos de mejor calidad de Fernanda y Thomas, la dotación real, y la GitHub
+lead magnet revisado por el estudio, fotos de mejor calidad de Fernanda (Thomas tiene foto nueva desde el 2026-12-11), la dotación real, y la GitHub
 OAuth App + variables en Netlify para `/cms`.
