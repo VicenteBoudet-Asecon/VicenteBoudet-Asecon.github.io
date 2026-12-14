@@ -47,6 +47,13 @@ export const company = {
   geoLat: -33.4058113,
   geoLng: -70.5698828,
   mapUrl: 'https://maps.app.goo.gl/Weid4zP3PUe5pLTdA',
+  // Dirección del footer, pedida por el estudio el 2026-12-14: Balmoral 309,
+  // piso 3, oficina 302. Es DISTINTA de `address`/`mapUrl` (Los Militares
+  // 5953), que siguen usando Contacto, Sello, las páginas legales y el
+  // JSON-LD: si el estudio confirma que esta es la dirección vigente, hay que
+  // unificarlas. El texto visible va en ui.footerAddress (ES/EN) y el enlace
+  // usa la URL universal de búsqueda de Google Maps (no necesita clave).
+  footerMapUrl: 'https://www.google.com/maps/search/?api=1&query=Balmoral+309%2C+Las+Condes%2C+Santiago%2C+Chile',
   linkedin: 'https://www.linkedin.com/company/aseconsa',
 
   // Fase 3 — capa legal. Los tres quedan vacíos a propósito: son datos que
@@ -241,6 +248,9 @@ const es = {
     playVideo: 'Reproducir video',
     // Footer: mismo dato que company.cmfRegistry, con el rótulo traducido.
     footerCmf: 'Registro CMF N° {n}',
+    // Footer: dirección de la oficina, con enlace a Google Maps (company.footerMapUrl).
+    footerAddress: 'Balmoral 309, piso 3, oficina 302, Las Condes, Santiago',
+    footerMapLabel: 'Ver en Google Maps (se abre en una pestaña nueva)',
     // Nombre del <nav> de migas de pan (PageHero.astro).
     breadcrumbLabel: 'Ruta de navegación',
   },
@@ -1144,6 +1154,8 @@ const en = {
     pauseVideo: 'Pause video',
     playVideo: 'Play video',
     footerCmf: 'CMF Registry No. {n}',
+    footerAddress: 'Balmoral 309, 3rd floor, office 302, Las Condes, Santiago',
+    footerMapLabel: 'View on Google Maps (opens in a new tab)',
     // Name of the breadcrumb <nav> (PageHero.astro).
     breadcrumbLabel: 'Breadcrumb',
   },
